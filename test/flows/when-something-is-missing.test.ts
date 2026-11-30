@@ -3,6 +3,7 @@
 
 import { describe, test, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { config } from '../../src/config.ts';
 import { fakeFetch, json } from '../helpers/fake-fetch.ts';
 import { githubRepo } from '../helpers/github-repo.ts';
 import { decide, scriptedModel } from '../helpers/scripted-model.ts';
@@ -63,6 +64,27 @@ describe('When something is missing or fails, the thread says what to do', () =>
     model.willDo(decide.reply('Here it is.'));
     await slack.post('U_ANA', slack.mention('try again'), { thread: chat });
     assert.equal(slack.lastReply(chat)!.text, 'Here it is.');
+  });
+
+  // In the evals Z.ai once stopped answering: 5-minute timeouts, retried, kept a turn waiting for 15 minutes.
+  test('The model provider stops answering: after MODEL_TIMEOUT_MS the thread is told, and works afterwards', async () => {
+    const timeout = config.modelTimeoutMs;
+    config.modelTimeoutMs = 60_000 * 0.001; // 60 ms stands for the 8 minutes
+    try {
+      model.willDo(decide.reply('What should it show?'));
+      const chat = await slack.ask('U_ANA', 'a reports page');
+
+      model.willHang();
+      await slack.post('U_ANA', slack.mention('monthly reports, with export'), { thread: chat });
+      assert.match(slack.lastReply(chat)!.text!, /^The model didn't answer within \d+ minutes\. Nothing new was posted/);
+      assert.equal(slack.statuses.at(-1), 'active', 'the working indicator never stays on');
+
+      model.willDo(decide.reply('Here it is.'));
+      await slack.post('U_ANA', slack.mention('try again'), { thread: chat });
+      assert.equal(slack.lastReply(chat)!.text, 'Here it is.');
+    } finally {
+      config.modelTimeoutMs = timeout;
+    }
   });
 
   test('A message while the bot is still working gets a "one moment", not a second run', async () => {

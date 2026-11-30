@@ -23,6 +23,28 @@ export const setModel = (m: MastraModelConfig) => { model = m; };
 let checkScenarios: ScenarioCheck | null = config.scenarioCheck ? runScenarios : null;
 export const setScenarioCheck = (c: ScenarioCheck | null) => { checkScenarios = c; };
 
+/** A model call that took longer than MODEL_TIMEOUT_MS: the provider stopped answering. */
+export class ModelTimeoutError extends Error {
+  constructor(minutes: number) {
+    super(`The model didn't answer within ${minutes} minutes.`);
+  }
+}
+
+/** One model call, cut at MODEL_TIMEOUT_MS (its retries included), still stoppable from Slack. */
+async function generate(agent: Agent, messages: Parameters<Agent['generate']>[0], options: { abortSignal?: AbortSignal } & Record<string, unknown>) {
+  const timeout = AbortSignal.timeout(config.modelTimeoutMs);
+  const abortSignal = options.abortSignal ? AbortSignal.any([options.abortSignal, timeout]) : timeout;
+  const timedOut = () => timeout.aborted && !options.abortSignal?.aborted;
+  try {
+    const result = await agent.generate(messages, { ...options, abortSignal } as never);
+    if (timedOut()) throw new ModelTimeoutError(Math.round(config.modelTimeoutMs / 60_000));
+    return result;
+  } catch (err) {
+    if (timedOut() && !(err instanceof ModelTimeoutError)) throw new ModelTimeoutError(Math.round(config.modelTimeoutMs / 60_000));
+    throw err;
+  }
+}
+
 /** Fix rounds after the first run, before the version is posted as it is. */
 const FIX_ROUNDS = 3;
 
@@ -53,7 +75,7 @@ export async function runDesignAgent(history: ChatMessage[], state: PrototypeSta
 
   const messages = [...designMessages(ctx.design, ctx.issue), ...prototypeMessages(state), ...history];
   const options = { maxSteps: 16, providerOptions, abortSignal, tracingContext };
-  const first = await agent.generate(messages, options);
+  const first = await generate(agent, messages, options);
   const usage = [first.usage];
 
   // A new version runs its scenarios; failures go back to the model, up to FIX_ROUNDS times.
@@ -69,7 +91,12 @@ export async function runDesignAgent(history: ChatMessage[], state: PrototypeSta
       state.calls.push(`check:${report.passed}/${report.passed + report.failed.length}`);
       if (!report.failed.length || round === FIX_ROUNDS) break;
       conversation = [...conversation, { role: 'user', content: fixRequest(state.html, report) }];
-      const fix = await agent.generate(conversation, options);
+      // A fix that times out leaves the version as it is: it is posted with the scenarios that fail.
+      const fix = await generate(agent, conversation, options).catch((err) => {
+        if (err instanceof ModelTimeoutError) return null;
+        throw err;
+      });
+      if (!fix) break;
       usage.push(fix.usage);
       conversation = [...conversation, { role: 'assistant', content: fix.text || 'Done.' }];
     }

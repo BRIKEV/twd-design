@@ -4,6 +4,7 @@
 import { describe, test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { setScenarioCheck } from '../../src/agent/agent.ts';
+import { config } from '../../src/config.ts';
 import type { ScenarioReport } from '../../src/prototype/scenarios.ts';
 import { fakeFetch } from '../helpers/fake-fetch.ts';
 import { decide, scriptedModel } from '../helpers/scripted-model.ts';
@@ -77,6 +78,23 @@ describe('Scenarios pass before a version is posted', () => {
     assert.equal(slack.versions(root).length, 1);
     assert.match(comment(root), /1 of 4 TWD scenarios fails: "Settings > email is on"/);
     assert.equal(model.pending(), 0);
+  });
+
+  test('The model stops answering during a fix: the version is posted as it is, saying what fails', async () => {
+    const timeout = config.modelTimeoutMs;
+    config.modelTimeoutMs = 60; // stands for the 8 minutes
+    try {
+      model.willDo(decide.write('settings.html', BROKEN), decide.reply('Here is a first version.'));
+      model.willHang(2); // the fix round, after the two calls that write the page
+      reports.push(fail(3, 'Settings > email is on', 'Assertion failed: Expected element to be checked'));
+
+      const root = await slack.ask('U_ANA', 'notification settings');
+
+      assert.equal(slack.versions(root).length, 1);
+      assert.match(comment(root), /1 of 4 TWD scenarios fails: "Settings > email is on"/);
+    } finally {
+      config.modelTimeoutMs = timeout;
+    }
   });
 
   test('Without a headless browser, versions are posted as before', async () => {

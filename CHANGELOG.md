@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The project follows [Se
 
 ## [Unreleased]
 
+### Changed
+- A model call that takes longer than `MODEL_TIMEOUT_MS` (8 minutes by default, retries included) is cut: the
+  thread is told the model didn't answer, instead of waiting 15 minutes or more for a provider that stopped
+  answering. During a fix round, the version is posted as it is, saying which scenarios fail.
+
 ## [0.4.0] - 2026-11-28
 
 Image: `ghcr.io/brikev/twd-design:0.4.0`. Render services built from the Blueprint move to `:0.4` on their next sync.

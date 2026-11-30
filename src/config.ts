@@ -24,6 +24,9 @@ export const config = {
     enabled: Boolean(env.GITHUB_APP_ID && env.GITHUB_PRIVATE_KEY),
   },
   maxTurnsPerThread: Number(env.MAX_TURNS_PER_THREAD ?? 15),
+  // The longest one model call may take, its retries included. A provider that stops answering otherwise
+  // keeps the thread waiting for 15 minutes or more (5-minute timeouts, retried).
+  modelTimeoutMs: Number(env.MODEL_TIMEOUT_MS ?? 8 * 60_000),
   // Run each new version's TWD scenarios in headless Chrome and let the model fix failures before
   // posting. On unless SCENARIO_CHECK=off.
   scenarioCheck: env.SCENARIO_CHECK !== 'off',

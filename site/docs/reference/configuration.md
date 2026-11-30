@@ -73,6 +73,7 @@ and finds the installation for that repo by itself.
 | `PORT` | `3000` | HTTP port. Serves `GET /healthz` in both modes, and Slack events in HTTP mode. |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error`. |
 | `MAX_TURNS_PER_THREAD` | `15` | After this many bot replies, the thread asks you to start a new one. Caps cost per thread. |
+| `MODEL_TIMEOUT_MS` | `480000` (8 min) | The longest one model call may take, its retries included. When the provider stops answering, the thread is told so instead of waiting 15 minutes or more; during a fix round, the version is posted as it is, saying which scenarios fail. |
 | `SHUTDOWN_TIMEOUT_MS` | `60000` | On `SIGTERM`, how long to wait for running turns before exiting. |
 | `SCENARIO_CHECK` | on | Each new version's TWD scenarios run in headless Chrome before it is posted; failures go back to the model to fix (up to 3 rounds). `off` skips it, for example where no browser can run. The Docker image includes Chromium; outside Docker, Puppeteer's own Chrome is used. |
 

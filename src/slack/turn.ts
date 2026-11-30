@@ -1,6 +1,6 @@
 import type { WebClient } from '@slack/web-api';
 import { config } from '../config.ts';
-import { runDesignAgent } from '../agent/agent.ts';
+import { ModelTimeoutError, runDesignAgent } from '../agent/agent.ts';
 import type { DesignContext } from '../agent/types.ts';
 import { AppNotInstalledError } from '../github/client.ts';
 import { readRepoFile } from '../github/files.ts';
@@ -188,6 +188,10 @@ export async function handleTurn({ client, botUserId, channel, threadTs, message
     }
   } catch (err) {
     log.error('turn failed', { thread: key, ...errorFields(err) });
+    if (err instanceof ModelTimeoutError) {
+      await say(`${err.message} Nothing new was posted: ask again, and if it keeps happening the model provider may be down.`);
+      return;
+    }
     await say(`Something failed: ${(err as Error).message}`);
   } finally {
     running.delete(key);

@@ -28,14 +28,14 @@ export function scriptedModel() {
   const queue: Step[] = [];
   const prompts: Prompt[] = [];
   let fail: string | undefined;
-  let hang = false;
+  let hangAt: number | undefined;
 
   setModel(new MastraLanguageModelV2Mock({
     doGenerate: async ({ prompt, abortSignal }: { prompt: Prompt; abortSignal?: AbortSignal }) => {
       prompts.push(prompt);
       if (fail) { const e = fail; fail = undefined; throw new Error(e); }
-      if (hang) {
-        hang = false;
+      if (hangAt === prompts.length) {
+        hangAt = undefined;
         // A slow model: it only ends when the turn is stopped.
         await new Promise((_, reject) => abortSignal?.addEventListener('abort', () => reject(new Error('aborted'))));
       }
@@ -55,8 +55,8 @@ export function scriptedModel() {
     /** The steps the model takes in the next turn, in order. */
     willDo: (...steps: Step[]) => { queue.push(...steps); },
     willFail: (message: string) => { fail = message; },
-    /** The next call takes forever, until someone stops the turn. */
-    willHang: () => { hang = true; },
+    /** A call takes forever, until the turn is stopped: the next one, or the one after `after` more calls. */
+    willHang: (after = 0) => { hangAt = prompts.length + after + 1; },
     /** Resolves once the model has been called n times in total. */
     waitForCalls: async (n: number) => {
       for (let i = 0; i < 200 && prompts.length < n; i++) await new Promise((r) => setTimeout(r, 5));
