@@ -9,7 +9,7 @@ const doc = (path: string) => `/docs/${path.replace(/\.md$/, '')}`
 const STEPS = [
   {
     title: 'Describe it like you would to a designer',
-    text: 'Mention @twd-design in any channel and say what you need. No templates, no prompts to learn. Not sure where to start? Say hi and it shows you examples.',
+    text: 'Mention your bot in any channel and say what you need. No templates, no prompts to learn. Not sure where to start? Say hi and it shows you examples.',
   },
   {
     title: 'A prototype, in about a minute',
@@ -25,7 +25,7 @@ const STEPS = [
   },
   {
     title: 'Approve it. Developers take it from there.',
-    text: 'One click opens a pull request in your repo with the prototype, what was agreed and a link back to the conversation. Nothing gets lost in the handoff.',
+    text: 'One click opens a pull request in your repo, on a branch named after the feature: the prototype (index.html) and intent.md, with what was agreed and a link back to the conversation. Nothing gets lost in the handoff.',
   },
 ]
 
@@ -119,6 +119,7 @@ async function copyInstall() {
     <!-- The demo: text on one side, the thread playing out on the other -->
     <section id="demo" class="demo wrap">
       <h2 class="reveal">One thread, from idea to pull request</h2>
+      <p class="demo-note reveal">Your own Slack app, with your company's name and icon. Here, Acme's.</p>
       <div class="scrolly">
         <div class="stage" :data-at="step">
           <div class="slack">
@@ -128,15 +129,15 @@ async function copyInstall() {
                 <div class="avatar a1">S</div>
                 <div>
                   <p class="who">Sabrina <time>10:42</time></p>
-                  <p><span class="mention">@twd-design</span> notification settings: email and push per category, and quiet hours</p>
+                  <p><span class="mention">@acme-design</span> notification settings: email and push per category, and quiet hours</p>
                 </div>
               </div>
-              <p class="working" v-show="step === 0"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span> TWD Design is working on it…</p>
+              <p class="working" v-show="step === 0"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span> Acme Design is working on it…</p>
 
               <div class="msg pop" v-show="step >= 1">
-                <img class="avatar" src="/twd-design-icon.png" alt="" width="36" height="36" />
+                <div class="avatar a3" aria-hidden="true">A</div>
                 <div>
-                  <p class="who">TWD Design <span class="app">APP</span> <time>10:43</time></p>
+                  <p class="who">Acme Design <span class="app">APP</span> <time>10:43</time></p>
                   <p>Here is a first version: three categories with email and push, and quiet hours that only show when they are on.</p>
                   <div class="file"><span class="file-icon">&lt;/&gt;</span><span><b>notification-settings.html</b><small>Opens as a page</small></span></div>
                   <p class="check">✅ <em>4 checks pass.</em></p>
@@ -153,9 +154,9 @@ async function copyInstall() {
                 </div>
               </div>
               <div class="msg pop" v-show="step >= 3">
-                <img class="avatar" src="/twd-design-icon.png" alt="" width="36" height="36" />
+                <div class="avatar a3" aria-hidden="true">A</div>
                 <div>
-                  <p class="who">TWD Design <span class="app">APP</span> <time>10:47</time></p>
+                  <p class="who">Acme Design <span class="app">APP</span> <time>10:47</time></p>
                   <p>v2: on a phone the buttons stack and everything fits without scrolling sideways. I added a check for it.</p>
                   <p class="check">✅ <em>5 checks pass.</em></p>
                   <div class="buttons" v-if="step < 4"><span class="sbtn go">Approve and open PR</span><span class="sbtn">Back to v1</span></div>
@@ -164,13 +165,16 @@ async function copyInstall() {
               </div>
 
               <div class="msg pop" v-show="step >= 4">
-                <img class="avatar" src="/twd-design-icon.png" alt="" width="36" height="36" />
+                <div class="avatar a3" aria-hidden="true">A</div>
                 <div>
-                  <p class="who">TWD Design <span class="app">APP</span> <time>10:49</time></p>
+                  <p class="who">Acme Design <span class="app">APP</span> <time>10:49</time></p>
                   <div class="pr">
-                    <p class="pr-title"><span class="pr-dot"></span>Notification settings prototype <span class="muted">#128</span></p>
-                    <p class="pr-branch">acme/web · design/notification-settings → main</p>
-                    <p class="pr-files"><span>+ index.html</span><span>+ intent.md</span></p>
+                    <p class="pr-title"><span class="pr-dot"></span>Prototype: notification settings <span class="muted">#128</span></p>
+                    <p class="pr-branch">acme/web · branch <b>design/notification-settings</b> → main</p>
+                    <ul class="pr-files">
+                      <li><span>+ design/prototypes/notification-settings/index.html</span><small>The prototype, with its checks</small></li>
+                      <li><span>+ design/prototypes/notification-settings/intent.md</span><small>What to build: screens, checks, notes for development</small></li>
+                    </ul>
                   </div>
                 </div>
               </div>

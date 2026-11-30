@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The project follows [Se
 - A model call that takes longer than `MODEL_TIMEOUT_MS` (8 minutes by default, retries included) is cut: the
   thread is told the model didn't answer, instead of waiting 15 minutes or more for a provider that stopped
   answering. During a fix round, the version is posted as it is, saying which scenarios fail.
+- The landing's pull request shows what gets saved: a branch named after the feature, with
+  `design/prototypes/<feature>/index.html` and `intent.md`. The demo bot carries a customer's name and icon
+  (Acme Design), since each company runs it as its own Slack app.
 
 ## [0.4.0] - 2026-11-28
 

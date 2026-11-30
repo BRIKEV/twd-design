@@ -116,7 +116,8 @@ body:has(.landing) { margin: 0; background: var(--bg); color: var(--ink); font: 
 
 /* Demo */
 .landing .demo { padding-top: 96px !important; }
-.landing .demo > h2 { text-align: center; margin-bottom: 24px; }
+.landing .demo > h2 { text-align: center; margin-bottom: 8px; }
+.landing .demo-note { text-align: center; color: var(--muted); margin: 0 auto 24px; max-width: 44em; }
 .landing .scrolly { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 56px; }
 .landing .steps { order: -1; }
 .landing .step { min-height: 88vh; display: flex; align-items: center; }
@@ -142,6 +143,7 @@ body:has(.landing) { margin: 0; background: var(--bg); color: var(--ink); font: 
 .landing .avatar { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; font-weight: 700; color: #fff; }
 .landing .a1 { background: #8e4ec6; }
 .landing .a2 { background: #c2410c; }
+.landing .a3 { background: #0f766e; }  /* the customer's own bot (Acme in the demo) */
 .landing .who { font-weight: 700; }
 .landing .who time { font-weight: 400; color: var(--muted); font-size: 0.78rem; margin-left: 4px; }
 .landing .app { font-size: 0.65rem; font-weight: 700; color: var(--muted); background: color-mix(in srgb, var(--muted) 16%, transparent); padding: 1px 4px; border-radius: 3px; vertical-align: 2px; }
@@ -165,7 +167,10 @@ body:has(.landing) { margin: 0; background: var(--bg); color: var(--ink); font: 
 .landing .pr-title { font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .landing .pr-dot { width: 10px; height: 10px; border-radius: 50%; background: #1f883d; }
 .landing .pr-branch { font: 400 0.78rem var(--mono); color: var(--muted); margin-top: 2px !important; overflow-wrap: anywhere; }
-.landing .pr-files { display: flex; gap: 12px; font: 500 0.8rem var(--mono); color: #1f883d; margin-top: 6px !important; }
+.landing .pr-files { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 6px; }
+.landing .pr-files li { margin: 0; }
+.landing .pr-files span { display: block; font: 500 0.8rem var(--mono); color: #1f883d; overflow-wrap: anywhere; }
+.landing .pr-files small { display: block; color: var(--muted); font-size: 0.78rem; }
 
 /* The prototype, opened over the thread */
 .landing .window {
