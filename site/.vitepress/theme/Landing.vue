@@ -295,7 +295,7 @@ Short and direct. "Save", not "Submit".</code></pre>
             <span class="step-n">3</span>
             <div>
               <h3>Invite it to a channel</h3>
-              <p>Then mention it. It introduces itself.</p>
+              <p>Then mention it. It introduces itself. Name it whatever you like: it's your app, with your icon.</p>
               <pre><code>/invite @twd-design</code></pre>
             </div>
           </li>
