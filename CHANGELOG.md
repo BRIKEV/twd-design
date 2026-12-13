@@ -10,6 +10,10 @@ All notable changes to this project are documented here. The project follows [Se
   the header and in the page) is no longer ambiguous: it was the most repeated first-check failure in the evals.
 - Scenarios never use `findByTestId`, `queryByAttribute`, `logRoles` or `querySelector`, and `plan_scenarios`
   sends a plan that does back: development's tests query by role and name, so scenarios must too.
+- When fix rounds make a version worse (a page that no longer loads), the version posted is the one that passed
+  the largest share of its scenarios, and a fix that times out after editing never posts an unchecked page.
+- When a role query finds nothing or finds several, the fix round gets the roles and names the page does have,
+  in `#app`, the header and the open dialog (from twd-js's `logRoles`), not only the screen's text.
 
 ### Changed
 - A model call that takes longer than `MODEL_TIMEOUT_MS` (8 minutes by default, retries included) is cut: the

@@ -81,6 +81,10 @@ export async function runDesignAgent(history: ChatMessage[], state: PrototypeSta
   // A new version runs its scenarios; failures go back to the model, up to FIX_ROUNDS times.
   let scenarios: ScenarioReport | undefined;
   const checks: ScenarioReport[] = [];
+  // A fix can make things worse (a page that no longer loads): the version posted is the one that passed the
+  // largest share of its scenarios, the latest of equals.
+  let best: { html: string; report: ScenarioReport } | undefined;
+  let checkedHtml: string | null = null;
   if (state.changed && state.html && checkScenarios) {
     let conversation = [...messages, { role: 'assistant' as const, content: first.text || 'Done.' }];
     for (let round = 0; !abortSignal?.aborted; round++) {
@@ -89,9 +93,11 @@ export async function runDesignAgent(history: ChatMessage[], state: PrototypeSta
       scenarios = report;
       checks.push(report);
       state.calls.push(`check:${report.passed}/${report.passed + report.failed.length}`);
+      checkedHtml = state.html;
+      if (!best || share(report) >= share(best.report)) best = { html: state.html, report };
       if (!report.failed.length || round === FIX_ROUNDS) break;
       conversation = [...conversation, { role: 'user', content: fixRequest(state.html, report) }];
-      // A fix that times out leaves the version as it is: it is posted with the scenarios that fail.
+      // A fix that times out ends the rounds: the best version checked so far is posted.
       const fix = await generate(agent, conversation, options).catch((err) => {
         if (err instanceof ModelTimeoutError) return null;
         throw err;
@@ -100,9 +106,17 @@ export async function runDesignAgent(history: ChatMessage[], state: PrototypeSta
       usage.push(fix.usage);
       conversation = [...conversation, { role: 'assistant', content: fix.text || 'Done.' }];
     }
+    // Also when a fix timed out after editing: what is posted is always a version that was checked.
+    if (best && scenarios && (share(best.report) > share(scenarios) || state.html !== checkedHtml)) {
+      if (state.html !== best.html) state.calls.push(`kept:${best.report.passed}/${best.report.passed + best.report.failed.length}`);
+      state.html = best.html;
+      scenarios = best.report;
+    }
   }
   return { text: first.text, usage: sumUsage(usage), scenarios, checks };
 }
+
+const share = (r: ScenarioReport) => r.passed / Math.max(1, r.passed + r.failed.length);
 
 type Usage = { inputTokens?: number; outputTokens?: number; totalTokens?: number };
 function sumUsage(all: Usage[]): Usage {

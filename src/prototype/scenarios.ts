@@ -124,10 +124,41 @@ function runInPage(ids: string[], names: Record<string, string>): Promise<Result
     const shown = text.length > 600 ? `${text.slice(0, 600)}…` : text;
     return `\nThe screen (#app) showed:\n${shown || '(nothing)'}`;
   };
+  // When a role query finds nothing, or more than one, the roles and names the page does have: the fix round
+  // sees `button "Apply"` instead of guessing why `button "Apply coupon"` is missing. twd-js 1.16 prints them
+  // with logRoles; older prototypes don't have it and get the screen text only.
+  const roles = (message: string) => {
+    const logRoles = (window as any).TWD?.logRoles;
+    if (!logRoles || !/Unable to find (an accessible element with the )?role|Found multiple elements with the role/.test(message)) return '';
+    const listed = (el: Element) => {
+      const out: string[] = [];
+      const log = console.log;
+      console.log = (...a: unknown[]) => out.push(a.join(' '));
+      try { logRoles(el); } catch { /* nothing to list */ } finally { console.log = log; }
+      return out.join('\n').split(/^-{10,}$/m).flatMap((block) => {
+        const role = block.match(/^\s*([\w-]+):/m)?.[1];
+        if (!role || ['main', 'generic', 'paragraph'].includes(role)) return [];
+        const named = [...block.matchAll(/Name "(.*)":/g)].map((n) => (n[1] ? `${role} "${n[1]}"` : role));
+        return named.length ? named : [role];
+      }).join(', ');
+    };
+    const places: [string, Element | null][] = [
+      ['#app', document.querySelector('#app')],
+      ['the header', document.querySelector('#prototype header, body > header')],
+      ['the open dialog', document.querySelector('dialog[open]')],
+    ];
+    const lines = places.filter(([, el]) => el).map(([where, el]) => `In ${where}: ${listed(el!) || '(no roles)'}`);
+    const text = lines.join('\n');
+    return lines.length ? `\nRoles and names on the page:\n${text.length > 900 ? `${text.slice(0, 900)}…` : text}` : '';
+  };
   const runner = new (window as any).__testRunner({
     onStart: (t: any) => { t.status = 'running'; },
     onPass: (t: any) => { t.status = 'done'; results.push({ name: names[t.id], status: 'pass' }); },
-    onFail: (t: any, err: Error) => { t.status = 'done'; results.push({ name: names[t.id], status: 'fail', error: (err?.message ?? String(err)) + screen() }); },
+    onFail: (t: any, err: Error) => {
+      t.status = 'done';
+      const message = err?.message ?? String(err);
+      results.push({ name: names[t.id], status: 'fail', error: message + roles(message) + screen() });
+    },
     onSkip: (t: any) => { t.status = 'done'; results.push({ name: names[t.id], status: 'skip' }); },
   }, { retryCount: 1 });
   return runner.runByIds(ids).then(() => results);

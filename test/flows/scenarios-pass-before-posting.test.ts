@@ -97,6 +97,26 @@ describe('Scenarios pass before a version is posted', () => {
     }
   });
 
+  test('A fix that makes things worse is not posted: the version that passed the most is', async () => {
+    model.willDo(
+      decide.write('settings.html', BROKEN), decide.reply('Here is a first version.'),
+      decide.edit({ old: 'Email', new: 'Email alerts' }), decide.reply('Tried a fix.'),
+      decide.edit({ old: '<main id="app">', new: '<main id="app" v-if="broken">' }), decide.reply('Tried another fix.'),
+      decide.edit({ old: 'Email alerts', new: 'Email' }), decide.reply('One last try.'),
+    );
+    const loads = 'Loading the prototype';
+    reports.push(fail(2, 'Settings > email is on', 'failed'), fail(3, 'Settings > email is on', 'failed'),
+      { passed: 0, failed: [{ name: loads, error: 'the page did not load' }], skipped: 0, pageErrors: [], ms: 900 },
+      fail(2, 'Settings > email is on', 'failed'));
+
+    const root = await slack.ask('U_ANA', 'notification settings');
+
+    const [posted] = slack.versions(root);
+    assert.ok(posted.html.includes('Email alerts') && !posted.html.includes('v-if="broken"'), 'the version after the first fix (3 of 4)');
+    assert.match(comment(root), /1 of 4 TWD scenarios fails/, 'and its own result');
+    assert.equal(model.pending(), 0);
+  });
+
   test('Without a headless browser, versions are posted as before', async () => {
     model.willDo(decide.write('settings.html', BROKEN), decide.reply('Here is a first version.'));
     reports.push({ unavailable: 'no headless browser' });
