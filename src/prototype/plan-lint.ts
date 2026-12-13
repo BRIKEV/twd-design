@@ -24,6 +24,12 @@ export function lintPlan(code: string): string[] {
   }
 
   const problems: string[] = [];
+  // Development's tests query by role and name: a scenario that reaches the page another way doesn't port.
+  for (const m of code.matchAll(/\b(?:find|get|query)(?:All)?By(?:TestId|Attribute)\(|\blogRoles\(|\.querySelector(?:All)?\(/g)) {
+    problems.push(`line ${lineOf(code, m.index)}: ${m[0].replace(/^\./, '')}...) reaches the page by something users don't ` +
+      'see. Query by role and name (findByRole, findByLabelText, findByText); when a name repeats, scope it: ' +
+      "within(await screenDomGlobal.findByRole('navigation', { name: 'Main' })).findByRole(...).");
+  }
   for (const m of code.matchAll(ROLE)) {
     const [, role, , name] = m;
     if (name.includes('${')) continue;

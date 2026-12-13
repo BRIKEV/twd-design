@@ -32,3 +32,12 @@ test('an await inside twd.waitFor is a syntax error, with the line', () => {
   assert.match(problem, /query with getBy\*/);
 });
 
+
+test('test ids, attributes, logRoles and querySelector are sent back: scenarios query by role and name', () => {
+  for (const call of [`await screenDom.findByTestId('save');`, `queryByAttribute('name', document.body, 'email');`,
+    `logRoles(document.body);`, `document.querySelector('.save');`]) {
+    const [problem] = lintPlan(it(call));
+    assert.match(problem ?? '', /reaches the page by something users don't see/, call);
+  }
+  assert.deepEqual(lintPlan(it(`const nav = await screenDomGlobal.findByRole('navigation', { name: 'Main' });\nawait within(nav).findByRole('link', { name: 'Wishlist' });`)), []);
+});

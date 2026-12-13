@@ -23,7 +23,7 @@
 
 <!-- Vue mounts on #prototype, not #root: TWD's screenDom takes #root first, and the screen is <main id="app"> -->
 <div id="prototype" v-cloak>
-  <!-- Header (outside #app: scenarios query it with screenDomGlobal) -->
+  <!-- Header (outside #app): scenarios find its <nav> with screenDomGlobal and query inside it with within() -->
   <header class="sticky top-0 z-10 border-b border-gray-200 bg-white/80 backdrop-blur">
     <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
       <span class="text-xl font-semibold">Projects</span>
@@ -132,7 +132,7 @@
     </section>
   </main>
 
-  <!-- Confirmation modal (outside #app: scenarios query it with screenDomGlobal) -->
+  <!-- Confirmation modal (outside #app): scenarios find it with screenDomGlobal and query inside it with within() -->
   <!-- DEV (proposed): DELETE /api/projects/:id → 204 -->
   <dialog ref="deleteDialog" aria-labelledby="confirm-delete-title"
           class="m-auto rounded-card p-6 shadow-lg backdrop:bg-black/40">
@@ -297,10 +297,10 @@
   }
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/twd-js@1.14.0/dist/twd.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/twd-js@1.16.1/dist/twd.global.js"></script>
 <script>
   sessionStorage.setItem('twd-pace', sessionStorage.getItem('twd-pace') || '600');
-  const { initTWD, describe, it, beforeEach, twd, userEvent, screenDom, screenDomGlobal, expect } = window.TWD;
+  const { initTWD, describe, it, beforeEach, twd, userEvent, screenDom, screenDomGlobal, within, expect } = window.TWD;
 </script>
 
 <!-- TWD scenarios -->
@@ -323,7 +323,8 @@
         await logIn(user);
         twd.should(await screenDom.findByRole('link', { name: 'Website redesign' }), 'be.visible');
         twd.should(await screenDom.findByRole('link', { name: 'Mobile app' }), 'be.visible');
-        await user.click(await screenDomGlobal.findByRole('button', { name: 'Log out' }));
+        const nav = await screenDomGlobal.findByRole('navigation', { name: 'Main' });
+        await user.click(await within(nav).findByRole('button', { name: 'Log out' }));
         twd.should(await screenDom.findByRole('heading', { name: 'Log in' }), 'be.visible');
       });
 
@@ -361,8 +362,8 @@
         await user.click(await screenDom.findByRole('link', { name: 'Mobile app' }));
         await screenDom.findByRole('heading', { name: 'Mobile app' });
         await user.click(await screenDom.findByRole('button', { name: 'Delete project' }));
-        await screenDomGlobal.findByRole('dialog', { name: 'Delete project?' });
-        await user.click(await screenDomGlobal.findByRole('button', { name: 'Yes, delete project' }));
+        const dialog = await screenDomGlobal.findByRole('dialog', { name: 'Delete project?' });
+        await user.click(await within(dialog).findByRole('button', { name: 'Yes, delete project' }));
         twd.should(await screenDom.findByRole('status'), 'be.visible');
         expect(screenDom.queryByRole('link', { name: 'Mobile app' })).to.equal(null);
       });

@@ -127,6 +127,8 @@ every new prototype by adapting it, not from scratch:
 - Messages that appear after an action: `<p v-if="saved" role="status">Project added</p>`,
   `<p v-if="error" role="alert">{{ error }}</p>`.
 - Repeated controls get a unique accessible name: `:aria-label="`Delete ${item.name}`"`.
+- Regions a scenario needs to look inside get a role and a name: the header's `<nav aria-label="Main">`, a
+  `<section aria-labelledby="...">` for a list or a panel, the dialog's `aria-labelledby`.
 - A control that shows a count (a cart or wishlist badge) keeps a fixed accessible name: put the count in an
   `aria-hidden="true"` badge, `<a href="#/wishlist">Wishlist <span aria-hidden="true">{{ count }}</span></a>`,
   so scenarios find `link "Wishlist"` whatever the count.
@@ -211,9 +213,12 @@ repeated steps.
 - Scenarios test behavior, not looks. A visual change adds no scenario and removes none.
 - Query ONLY through Testing Library on `screenDom` (the `#app` screen) or `screenDomGlobal` (dialogs and
   anything outside `#app`): `findByRole(role, { name })` first, then `findByLabelText`, then `findByText`.
-  NEVER `querySelector`, class names, ids or `document` in a scenario.
+  NEVER `querySelector`, class names, ids or `document` in a scenario, and never `findByTestId`,
+  `queryByAttribute` or `logRoles`: development's tests query by role and name, so scenarios must too.
 - `screenDom` sees only `<main id="app">`. The header and its navigation (Cart, Wishlist, Log out) are
-  outside it: query them with `screenDomGlobal`, e.g. `screenDomGlobal.findByRole('link', { name: 'Wishlist' })`.
+  outside it: find the navigation with `screenDomGlobal` and query inside it with `within`:
+  `within(await screenDomGlobal.findByRole('navigation', { name: 'Main' })).findByRole('link', { name: 'Wishlist' })`.
+  A dialog the same way: `within(await screenDomGlobal.findByRole('dialog', { name: 'Delete project?' }))`.
 - Always `await ...findBy*` / `findAllBy*`: they wait up to 3 s for the element. Use `queryBy*` only to
   assert absence: `expect(screenDom.queryByRole('heading', { name: 'X' })).to.equal(null)`. `getBy*` only
   inside `await twd.waitFor(() => ...)`.
@@ -250,8 +255,9 @@ repeated steps.
   checkbox's label.
 - Query controls by their fixed name, never with a count inside it (`link "Wishlist"`, not
   `"Wishlist (1)"`). Check a count only when it is the feature, as its own visible text.
-- `findBy*` throws when several elements match: rely on the unique accessible names from the Vue rules.
-  `within` is not available. A bare number or price repeats on a screen (line, subtotal, total): never query
+- `findBy*` throws when several elements match. When a name can appear twice (a "Wishlist" link in the header
+  and on the screen, "Remove" in the cart and in a dialog), scope the query: find the region by role and
+  name, then `within(region).findBy…`. A bare number or price repeats on a screen (line, subtotal, total): never query
   it alone; put its label in the same element (`<p>Total {{ price(total) }}</p>`) and query that text.
 - `aria-label` names controls (buttons, links, inputs) for `findByRole(role, { name })`; it is not text.
   A counter or badge a scenario checks needs visible text (`<span>{{ count }} items</span>`), found with

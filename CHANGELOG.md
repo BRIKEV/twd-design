@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The project follows [Se
 ## [Unreleased]
 
 ### Changed
+- Prototypes load `twd-js` 1.16.1, whose global build exposes `within`. Scenarios find the header's navigation or
+  a dialog by role and name and query inside it, so a name that also appears on the screen (a "Wishlist" link in
+  the header and in the page) is no longer ambiguous: it was the most repeated first-check failure in the evals.
+- Scenarios never use `findByTestId`, `queryByAttribute`, `logRoles` or `querySelector`, and `plan_scenarios`
+  sends a plan that does back: development's tests query by role and name, so scenarios must too.
+
+### Changed
 - A model call that takes longer than `MODEL_TIMEOUT_MS` (8 minutes by default, retries included) is cut: the
   thread is told the model didn't answer, instead of waiting 15 minutes or more for a provider that stopped
   answering. During a fix round, the version is posted as it is, saying which scenarios fail.
