@@ -120,7 +120,9 @@ function readRegistry(): Registry {
 function runInPage(ids: string[], names: Record<string, string>): Promise<Result[]> {
   const results: Result[] = [];
   const screen = () => {
-    const text = ((document.querySelector('#app') ?? document.body) as HTMLElement).innerText.replace(/\n\s*\n+/g, '\n').trim();
+    const app = document.querySelector('#app') as HTMLElement | null;
+    if (!app) return '\nThe page has no #app: the Vue app did not mount. The errors in the page say why.';
+    const text = app.innerText.replace(/\n\s*\n+/g, '\n').trim();
     const shown = text.length > 600 ? `${text.slice(0, 600)}…` : text;
     return `\nThe screen (#app) showed:\n${shown || '(nothing)'}`;
   };
@@ -204,7 +206,9 @@ export const runScenarios: ScenarioCheck = async (html) => {
     log.warn('scenario check unavailable: no headless browser', errorFields(err));
     return { unavailable: `no headless browser (${(err as Error).message})` };
   }
-  const server = await serve(html);
+  // Vue's production build reports a template error as a bare code ("compiler-30"): the check runs the
+  // development build, which says what is wrong and where. The version posted keeps the production build.
+  const server = await serve(html.replace(/(vue@[\d.]+\/dist\/vue\.global)\.prod\.js/g, '$1.js'));
   const page = await b.newPage();
   const pageErrors: string[] = [];
   page.on('pageerror', (err) => pageErrors.push((err as Error).message));
@@ -212,7 +216,10 @@ export const runScenarios: ScenarioCheck = async (html) => {
   // the model only sees an empty screen. Missing resources (a favicon) are noise.
   page.on('console', (msg) => {
     const text = msg.text();
-    if (msg.type() === 'error' && !text.startsWith('Failed to load resource') && !pageErrors.includes(text) && pageErrors.length < 5) {
+    // Vue's development build explains template errors in a warning, with the template around them.
+    const relevant = (msg.type() === 'error' && !text.startsWith('Failed to load resource'))
+      || (msg.type() === 'warn' && text.startsWith('[Vue warn]'));
+    if (relevant && !pageErrors.includes(text) && pageErrors.length < 5) {
       pageErrors.push(text.slice(0, 500));
     }
   });

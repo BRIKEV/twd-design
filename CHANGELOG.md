@@ -14,6 +14,9 @@ All notable changes to this project are documented here. The project follows [Se
   the largest share of its scenarios, and a fix that times out after editing never posts an unchecked page.
 - When a role query finds nothing or finds several, the fix round gets the roles and names the page does have,
   in `#app`, the header and the open dialog (from twd-js's `logRoles`), not only the screen's text.
+- The scenario check runs Vue's development build, so a template error reaches the fix round with its
+  message and the template around it, not a bare "compiler-30" code; a page whose app did not mount says so.
+  The version posted keeps the production build.
 
 ### Changed
 - A model call that takes longer than `MODEL_TIMEOUT_MS` (8 minutes by default, retries included) is cut: the
