@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The project follows [Se
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-13
+
+Image: `ghcr.io/brikev/twd-design:0.5.0`. Render services built from the Blueprint move to `:0.5` on their next sync.
+
+Fewer and better-informed fix rounds. In the last two eval runs, 8 of 18 first versions passed their scenarios on
+the first check (about 30% before) and 17 of 18 were posted with every scenario passing, in about 80 s per turn;
+the other one hit a template error that the fix rounds now see.
+
 ### Changed
 - Prototypes load `twd-js` 1.16.1, whose global build exposes `within`. Scenarios find the header's navigation or
   a dialog by role and name and query inside it, so a name that also appears on the screen (a "Wishlist" link in
@@ -17,14 +25,13 @@ All notable changes to this project are documented here. The project follows [Se
 - The scenario check runs Vue's development build, so a template error reaches the fix round with its
   message and the template around it, not a bare "compiler-30" code; a page whose app did not mount says so.
   The version posted keeps the production build.
-
-### Changed
 - A model call that takes longer than `MODEL_TIMEOUT_MS` (8 minutes by default, retries included) is cut: the
   thread is told the model didn't answer, instead of waiting 15 minutes or more for a provider that stopped
-  answering. During a fix round, the version is posted as it is, saying which scenarios fail.
+  answering. During a fix round, the best version checked so far is posted, saying which scenarios fail.
 - The landing's pull request shows what gets saved: a branch named after the feature, with
   `design/prototypes/<feature>/index.html` and `intent.md`. The demo bot carries a customer's name and icon
   (Acme Design), since each company runs it as its own Slack app.
+- Dependencies: Puppeteer 25.19, and the GitHub Actions used by CI and the release workflow (Dependabot).
 
 ## [0.4.0] - 2026-11-28
 
@@ -140,7 +147,8 @@ First release. Image: `ghcr.io/brikev/twd-design:0.1.0` (linux/amd64, linux/arm6
 - `/healthz`, configuration validation at startup, JSON logs, graceful shutdown on `SIGTERM`.
 - Deterministic test suite (`npm test`, `node:test`, no network): business stories end to end with a fake Slack channel, a fake GitHub repo and a scripted model, plus unit tests for edits, repo links, the form shim and GitHub App auth. Runs in CI.
 
-[Unreleased]: https://github.com/BRIKEV/twd-design/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/BRIKEV/twd-design/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/BRIKEV/twd-design/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/BRIKEV/twd-design/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/BRIKEV/twd-design/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/BRIKEV/twd-design/compare/v0.1.0...v0.2.0
