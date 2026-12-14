@@ -22,7 +22,7 @@
     "@mastra/libsql": "^1.34.0",
     "@mastra/observability": "^1.24.4",
     "@slack/bolt": "^5.1.0",
-    "puppeteer": "^26.0.0",
+    "puppeteer": "^26.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
