@@ -153,6 +153,49 @@ export function prototypeTools(state: PrototypeState, ctx: TurnContext): ToolsIn
     },
   });
 
+  // An approved prototype is merged into the repo at design/prototypes/<issue>-<feature>/: another thread can
+  // start from it instead of rebuilding what the team already agreed.
+  const loadPrototype = createTool({
+    id: 'load_prototype',
+    description:
+      'Load a prototype that was already approved and merged into the linked repo (design/prototypes/), with its ' +
+      'intent.md, as the current prototype of this thread. Use it when someone points to an approved prototype: ' +
+      'an issue number or a feature name. Then change it as asked, or post it as it is.',
+    inputSchema: z.object({
+      search: z.string().describe('The issue number ("80") or words from the feature name ("admin panel")'),
+    }),
+    execute: async ({ search }) => {
+      if (!ctx.design?.repo) return noRepo(state, 'load');
+      try {
+        const folders = (await listRepoFiles(ctx.design.repo, PROTOTYPES, ctx.design.ref))?.filter((e) => e.type === 'dir') ?? [];
+        const names = folders.map((f) => f.path.slice(PROTOTYPES.length + 1)).sort();
+        const match = findPrototype(names, search);
+        if (!match) {
+          state.calls.push('load:none');
+          return { ok: false, error: `No approved prototype matches "${search}" in ${PROTOTYPES} of the default branch.`, approved: names };
+        }
+        const dir = `${PROTOTYPES}/${match}`;
+        const [html, intent] = await Promise.all([
+          readRepoFile(ctx.design.repo, `${dir}/index.html`, ctx.design.ref),
+          readRepoFile(ctx.design.repo, `${dir}/intent.md`, ctx.design.ref),
+        ]);
+        if (!html) return { ok: false, error: `${dir} has no index.html.` };
+        state.calls.push(`load:${match}`);
+        state.html = html;
+        state.filename = `${match.replace(/^\d+-/, '')}.html`;
+        state.changed = true;
+        return {
+          ok: true,
+          loaded: `${dir}/index.html`,
+          intent: intent ?? '(no intent.md)',
+          next: 'It is now the current prototype. Change it with edit_prototype as asked; if nothing was asked, reply saying where it comes from.',
+        };
+      } catch (err) {
+        return { ok: false, error: (err as Error).message };
+      }
+    },
+  });
+
   const listFiles = createTool({
     id: 'list_repo_files',
     description:
@@ -198,12 +241,14 @@ export function prototypeTools(state: PrototypeState, ctx: TurnContext): ToolsIn
   });
 
   // A brief turn can read the product and write the brief, nothing else: the prototype waits for the button.
-  if (ctx.brief) return { write_brief: writeBrief, list_repo_files: listFiles, read_repo_file: readFile };
+  // Loading an approved prototype skips the brief: what it would say was agreed in another thread.
+  if (ctx.brief) return { write_brief: writeBrief, load_prototype: loadPrototype, list_repo_files: listFiles, read_repo_file: readFile };
   return {
     write_prototype: writePrototype,
     edit_prototype: editPrototype,
     plan_scenarios: planScenarios,
     open_pull_request: openPr,
+    load_prototype: loadPrototype,
     list_repo_files: listFiles,
     read_repo_file: readFile,
   };
@@ -212,6 +257,24 @@ export function prototypeTools(state: PrototypeState, ctx: TurnContext): ToolsIn
 // Development builds the behavior the criteria describe; the prototype's copy, fake data and markup are
 // only there so it can be clicked through. Added by the bot, so it is always there.
 const PORT_NOTE = "> Port the behavior these criteria describe, not the prototype's texts, fake data or markup.";
+
+const PROTOTYPES = 'design/prototypes';
+
+/** The approved prototype folder a search points to: by issue number first, then by the words of its name. */
+export function findPrototype(folders: string[], search: string): string | null {
+  const issue = search.match(/\d+/)?.[0];
+  if (issue) {
+    const byIssue = folders.filter((f) => f.startsWith(`${issue}-`) || f === issue);
+    if (byIssue.length) return byIssue.at(-1)!;
+  }
+  const words = search.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !/^\d+$/.test(w));
+  if (!words.length) return null;
+  const scored = folders
+    .map((f) => ({ f, score: words.filter((w) => f.toLowerCase().includes(w)).length }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score);
+  return scored[0]?.f ?? null;
+}
 
 /** Per file read: a big page and its components fit, a lockfile or a bundle doesn't flood the model. */
 const MAX_READ = 40_000;

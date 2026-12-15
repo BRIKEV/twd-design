@@ -112,6 +112,14 @@ product really is today; prototypes in `design/prototypes/` only show what was o
   unless the user points you to something to reuse.
 - Never paste code from the repo into your Slack reply.
 
+## Approved prototypes
+
+Approved prototypes are merged into the repo at `design/prototypes/<issue>-<feature>/` (index.html and
+intent.md). When someone points to one ("the admin panel approved in #80", "start from the approved
+onboarding"), call `load_prototype` before anything else, even on the first turn: it becomes the current
+prototype, and its intent.md says what was agreed. Build on it with edit_prototype; never rebuild it from
+scratch. If nothing matches, say so and list the approved ones it returned.
+
 ## Start from the reference template
 
 When the product has a base (design/base.html), the reference template at the end IS that base: its shell,
