@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The project follows [Se
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-15
+
+Image: `ghcr.io/brikev/twd-design:0.7.0`. Render services built from the Blueprint move to `:0.7` on their next sync.
+
+Prototypes start from what your design team keeps in the repo. With a product base, a prototype arrives in the
+app's real shell, with its sign-in and components, without anyone describing them. A new thread starts with a
+short brief, and any prototype can start over from everything agreed.
+
 ### Added
 - A thread starts with a brief instead of a prototype: what people can do, how it will look and what was
   assumed, in a short Slack message for product and design, with the details for development in `brief.md`.
@@ -13,6 +21,9 @@ All notable changes to this project are documented here. The project follows [Se
   generate it with a coding agent.
 - **Start over** under the latest version: a new prototype from everything agreed in the thread, without
   the current one, for a prototype that has drifted or a product whose look changed.
+- Docs: a section for the design team, with the two files it maintains (`DESIGN.md` and `base.html`), the
+  prompts to create them, a prompt to update them, and what to update when the product changes. The landing
+  describes the brief and the product base.
 
 ## [0.6.0] - 2026-12-15
 
@@ -181,7 +192,8 @@ First release. Image: `ghcr.io/brikev/twd-design:0.1.0` (linux/amd64, linux/arm6
 - `/healthz`, configuration validation at startup, JSON logs, graceful shutdown on `SIGTERM`.
 - Deterministic test suite (`npm test`, `node:test`, no network): business stories end to end with a fake Slack channel, a fake GitHub repo and a scripted model, plus unit tests for edits, repo links, the form shim and GitHub App auth. Runs in CI.
 
-[Unreleased]: https://github.com/BRIKEV/twd-design/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/BRIKEV/twd-design/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/BRIKEV/twd-design/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/BRIKEV/twd-design/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/BRIKEV/twd-design/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/BRIKEV/twd-design/compare/v0.3.0...v0.4.0
