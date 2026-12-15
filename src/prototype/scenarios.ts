@@ -161,7 +161,11 @@ function runInPage(ids: string[], names: Record<string, string>): Promise<Result
       ...shell.map((el): [string, Element] => [`the ${el.tagName === 'NAV' ? 'navigation' : el.tagName === 'ASIDE' ? 'sidebar' : 'header'}`, el]),
       ['the open dialog', document.querySelector('dialog[open]')],
     ];
-    const lines = places.filter(([, el]) => el).map(([where, el]) => `In ${where}: ${listed(el!) || '(no roles)'}`);
+    // A place with nothing to list (the mobile bottom nav, hidden on desktop) is left out.
+    const lines = places.flatMap(([where, el]) => {
+      const found = el ? listed(el) : '';
+      return found || where === '#app' ? [`In ${where}: ${found || '(no roles)'}`] : [];
+    });
     const text = lines.join('\n');
     return lines.length ? `\nRoles and names on the page:\n${text.length > 900 ? `${text.slice(0, 900)}…` : text}` : '';
   };
