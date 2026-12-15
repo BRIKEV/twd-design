@@ -25,7 +25,8 @@ your-repo/
     base.html
 ```
 
-On the default branch, exactly at `design/base.html`. Keep it under 40 KB: it is sent on every turn.
+On the default branch, exactly at `design/base.html`. Keep it under 50,000 characters: it is sent on every
+turn.
 
 ## Generate it with your coding agent
 
@@ -45,10 +46,11 @@ HTML prototype. It must look like the real app and be wired exactly like the TWD
 
 2. Replace everything else with this app, reading the code, not your assumptions (design/DESIGN.md, the
    styles and tokens, the layout shell, the shared UI components, the router, the sign-in page):
-   - @theme: every token the app uses, with exact values: colors, radius, fonts, shadows, and the type
-     scale (--text-h3: 34px; --text-h3--line-height: 40px; --text-h3--font-weight: 500). Use the app's own
-     class names (bg-surface-canvas, text-body-2…) so markup ports as is. Brand effects the app defines as
-     CSS (gradients, glass) go in the <style> block with the same class names.
+   - @theme: every token the code uses, with its exact value from the code: colors, radius, fonts,
+     shadows, and the type scale (each size as --text-<name> with its --text-<name>--line-height and
+     --text-<name>--font-weight). Leave out palette values no token uses. Use the app's own class names so
+     markup ports as is. Brand effects the app defines in CSS (gradients, glass) go in the <style> block
+     with the same class names. Load the app's fonts from Google Fonts if they are there.
    - The app shell, outside <main id="app">: the real sidebar, top bar or bottom nav, with the real nav
      items, their Lucide icons by name (<span v-icon="'settings'">) and the active state. The navigation is
      <nav aria-label="Main">.
@@ -58,7 +60,9 @@ HTML prototype. It must look like the real app and be wired exactly like the TWD
      each one ("Sign in as: Admin · Member"), never fields the app doesn't have.
    - Two or three existing screens, rebuilt faithfully with the app's components (cards, inputs, switches,
      buttons, tables, avatars, badges) and its empty, error and success states, with fake data. Pick the
-     screens that together show the most components.
+     screens that together show the most components. States that come from a backend (an error, an empty
+     list) can be reached with a switch marked PROTOTYPE ONLY, such as ?state=error, noted in a DEV comment.
+     Plain markup, no Vue components: repeat the markup where the app repeats a component.
    - The mobile layout if the app has one (a bottom nav instead of the sidebar).
    - DEV: comments with each screen's real route and the components and files it maps to.
    - 3 to 5 scenarios in the template's style: sign in, move through the navigation, the role guard if
@@ -68,8 +72,10 @@ HTML prototype. It must look like the real app and be wired exactly like the TWD
    it side by side with the running app. Every class must have a style: a class with no token in @theme
    renders unstyled.
 
-One self-contained file, no build step, no network requests besides the template's scripts, under 40 KB.
-Don't invent anything you didn't see in the code.
+One self-contained file, no build step, no network requests besides the template's scripts and Google
+Fonts, under 50,000 characters. If it doesn't fit, drop whole screens before components or states: each
+component and state shown once is worth more than one more screen. Don't invent anything you didn't see in
+the code.
 ```
 
 Commit it at `design/base.html` on the default branch. Update it when the shell, the sign-in or the shared
