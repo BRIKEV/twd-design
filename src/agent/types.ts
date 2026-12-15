@@ -8,6 +8,8 @@ export type PrototypeState = {
   /** Tool calls made this turn, for the logs (e.g. "write:16339", "edit:2", "pr:#6"). */
   calls: string[];
   pr?: { url: string; number: number; branch: string };
+  /** An approved prototype loaded from the repo this turn, as merged: posted unchanged, it is not approved again. */
+  loaded?: { dir: string; html: string };
   /** The brief written this turn: the Slack message, and brief.md with the details for development. */
   brief?: { summary: string; details: string };
 };

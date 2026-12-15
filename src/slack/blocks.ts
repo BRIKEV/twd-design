@@ -32,17 +32,19 @@ export function welcomeBlocks(): KnownBlock[] {
   ];
 }
 
-type NextStepsInput = { version: number; turn: number; maxTurns: number; repo: string | null; github: boolean };
+/** approvedAt: the version is an approved prototype as merged at that path, so there is nothing to approve. */
+type NextStepsInput = { version: number; turn: number; maxTurns: number; repo: string | null; github: boolean; approvedAt?: string };
 
 /** The buttons under the latest version. */
-export function nextStepsBlocks({ version, turn, maxTurns, repo, github }: NextStepsInput): KnownBlock[] {
+export function nextStepsBlocks({ version, turn, maxTurns, repo, github, approvedAt }: NextStepsInput): KnownBlock[] {
   const buttons = [
-    ...(github ? [{ type: 'button' as const, style: 'primary' as const, action_id: 'twd_approve', text: plain('Approve and open PR'), value: String(version) }] : []),
+    ...(github && !approvedAt ? [{ type: 'button' as const, style: 'primary' as const, action_id: 'twd_approve', text: plain('Approve and open PR'), value: String(version) }] : []),
     ...(version > 1 ? [{ type: 'button' as const, action_id: 'twd_back', text: plain(`Back to v${version - 1}`), value: String(version - 1) }] : []),
     { type: 'button' as const, action_id: 'twd_start_over', text: plain('Start over'), value: String(version) },
     ...(github && !repo ? [{ type: 'button' as const, action_id: 'twd_pick_repo', text: plain('Pick repo'), value: 'link' }] : []),
   ];
   const lines = [`*v${version}* · To change something, mention me in the thread · turn ${turn} of ${maxTurns}`];
+  if (approvedAt) lines.push(`Already approved: merged at \`${approvedAt}\`. Change it to approve a new version.`);
   if (github && !repo) lines.push('No repo linked: generic styles. Pick the repo to use its design guide.');
   return [...(buttons.length ? [{ type: 'actions' as const, elements: buttons }] : []), context(lines.join('\n'))];
 }

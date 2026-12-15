@@ -41,14 +41,18 @@ describe('A new thread starts from a prototype approved in another one', () => {
     assert.equal(v1.html, APPROVED, 'the approved prototype, as merged');
     assert.equal(v1.name, 'admin-panel.html');
     assert.equal(slack.attachments(thread).length, 0, 'no brief: it was agreed in the other thread');
+    const controls = slack.controls(thread)!;
+    assert.deepEqual(slack.buttons(controls), ['Start over'], 'nothing to approve: it is approved already');
+    assert.match(slack.textOf(controls), /Already approved: merged at `design\/prototypes\/80-admin-panel`/);
   });
 
-  test('Then it changes like any other version', async () => {
+  test('Once it changes, the new version can be approved', async () => {
     model.willDo(decide.edit({ old: '<h1>Admin panel</h1>', new: '<h1>Workspace settings</h1>' }), decide.reply('Renamed.'));
 
     await slack.post('U_ANA', slack.mention('call it Workspace settings'), { thread });
 
     assert.match(slack.versions(thread)[1].html, /Workspace settings/);
+    assert.deepEqual(slack.buttons(slack.controls(thread)), ['Approve and open PR', 'Back to v1', 'Start over']);
   });
 
   test('A search that matches nothing lists the approved prototypes, and loads nothing', async () => {

@@ -182,13 +182,14 @@ export function prototypeTools(state: PrototypeState, ctx: TurnContext): ToolsIn
         if (!html) return { ok: false, error: `${dir} has no index.html.` };
         state.calls.push(`load:${match}`);
         state.html = html;
+        state.loaded = { dir, html };
         state.filename = `${match.replace(/^\d+-/, '')}.html`;
         state.changed = true;
         return {
           ok: true,
           loaded: `${dir}/index.html`,
           intent: intent ?? '(no intent.md)',
-          next: 'It is now the current prototype. Change it with edit_prototype as asked; if nothing was asked, reply saying where it comes from.',
+          next: 'It is now the current prototype. Change it with edit_prototype as asked; if nothing was asked, reply in one or two lines saying where it comes from. It is already approved: don\'t suggest approving it or opening a PR.',
         };
       } catch (err) {
         return { ok: false, error: (err as Error).message };

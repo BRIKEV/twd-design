@@ -72,6 +72,7 @@ type NewVersion = {
   turn: number;
   repo: string | null;
   previous?: NextSteps;
+  approvedAt?: string;
 };
 
 /** Posts a version with the buttons under it, and takes the buttons off the one it replaces. */
@@ -93,7 +94,7 @@ export async function postVersion(client: WebClient, v: NewVersion) {
     channel: v.channel,
     thread_ts: v.threadTs,
     text: `v${v.version}: approve it, or mention me in the thread to change it`,
-    blocks: nextStepsBlocks({ version: v.version, turn: v.turn, maxTurns: config.maxTurnsPerThread, repo: v.repo, github: config.github.enabled }),
+    blocks: nextStepsBlocks({ version: v.version, turn: v.turn, maxTurns: config.maxTurnsPerThread, repo: v.repo, github: config.github.enabled, approvedAt: v.approvedAt }),
     metadata: { event_type: UI, event_payload: { kind: 'next_steps', version: v.version, turn: v.turn } },
   });
 }
@@ -220,6 +221,8 @@ export async function handleTurn({ client, botUserId, channel, threadTs, message
         turn: botTurns + 1,
         repo,
         previous: nextSteps,
+        // Loaded from the repo and not changed: it is the approved prototype, there is nothing to approve.
+        approvedAt: state.loaded && state.html === state.loaded.html ? state.loaded.dir : undefined,
       });
     } else {
       await say(reply);
