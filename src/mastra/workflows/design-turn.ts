@@ -2,7 +2,7 @@ import { createStep, createWorkflow } from '@mastra/core/workflows';
 import { z } from 'zod';
 import { runDesignAgent } from '../../agent/agent.ts';
 import type { PrototypeState } from '../../agent/types.ts';
-import { readRepoFile } from '../../github/files.ts';
+import { BASE_FILE, readRepoFile } from '../../github/files.ts';
 
 // One bot turn, outside Slack: what the thread would send in, what the bot would post back.
 // Studio runs it by hand, and the evals run it once per dataset case.
@@ -41,7 +41,9 @@ const turn = createStep({
   outputSchema: turnOutput,
   execute: async ({ inputData, tracingContext }) => {
     const { request, history, repo, ref, current, approved } = inputData;
-    const design = repo ? { repo, ref, guide: await readRepoFile(repo, 'design/DESIGN.md', ref) } : null;
+    const design = repo
+      ? { repo, ref, guide: await readRepoFile(repo, 'design/DESIGN.md', ref), base: await readRepoFile(repo, BASE_FILE, ref) }
+      : null;
     const state: PrototypeState = {
       filename: current?.filename ?? 'prototype.html',
       html: current?.html ?? null,

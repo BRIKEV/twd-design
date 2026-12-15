@@ -12,8 +12,15 @@ const agentFile = (name: string) => {
 const SKILL = agentFile('skill.md');
 const TEMPLATE = agentFile('template.html');
 
-export function loadInstructions() {
+/** The skill plus the template prototypes start from: the product's base when the repo has one. */
+export function loadInstructions(base?: string | null) {
   const skill = readFileSync(SKILL, 'utf8');
+  if (base) {
+    return `${skill}\n\n## Reference template\n\nThis product has a base (design/base.html): it is your reference template. ` +
+      `Its shell, sign-in, tokens and components are the product's own: keep them as they are and build the ` +
+      `screens asked for inside it, with its components. Its screens and scenarios are examples: keep the ones ` +
+      `the prototype needs.\n\n\`\`\`html\n${base}\n\`\`\`\n`;
+  }
   const template = readFileSync(TEMPLATE, 'utf8');
   return `${skill}\n\n## Reference template\n\n\`\`\`html\n${template}\n\`\`\`\n`;
 }

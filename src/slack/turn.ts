@@ -3,7 +3,7 @@ import { config } from '../config.ts';
 import { ModelTimeoutError, runDesignAgent } from '../agent/agent.ts';
 import type { DesignContext } from '../agent/types.ts';
 import { AppNotInstalledError } from '../github/client.ts';
-import { readRepoFile } from '../github/files.ts';
+import { BASE_FILE, readRepoFile } from '../github/files.ts';
 import { errorFields, log } from '../log.ts';
 import { askRepoBlocks, briefBlocks, briefReplacedBlocks, nextStepsBlocks, replacedBlocks } from './blocks.ts';
 import { BRIEF_FILE, loadThread, UI, type NextSteps } from './thread.ts';
@@ -165,7 +165,8 @@ export async function handleTurn({ client, botUserId, channel, threadTs, message
     let design: DesignContext = null;
     if (repo && config.github.enabled) {
       try {
-        design = { repo, guide: await readRepoFile(repo, 'design/DESIGN.md') };
+        const [guide, base] = await Promise.all([readRepoFile(repo, 'design/DESIGN.md'), readRepoFile(repo, BASE_FILE)]);
+        design = { repo, guide, base };
       } catch (err) {
         if (!(err instanceof AppNotInstalledError)) throw err;
         await say(`I can't read *${repo}*: the GitHub App isn't installed there. <${err.installUrl}|Install it on that repo> and ask again.`);
@@ -188,6 +189,7 @@ export async function handleTurn({ client, botUserId, channel, threadTs, message
       kind: brief ? 'brief' : fresh ? 'start-over' : undefined,
       repo,
       designGuide: design?.guide?.length ?? null,
+      base: design?.base?.length ?? null,
       ms: Date.now() - started,
       calls: state.calls,
       pr: state.pr?.url,

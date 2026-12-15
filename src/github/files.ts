@@ -4,6 +4,9 @@ import { gh, repoToken } from './client.ts';
 const at = (ref?: string) => (ref ? `?ref=${encodeURIComponent(ref)}` : '');
 
 /** File contents as text, or null if it doesn't exist. */
+/** The product's base: the app's shell, sign-in and components in one prototype file. */
+export const BASE_FILE = 'design/base.html';
+
 export async function readRepoFile(repo: string, path: string, ref?: string): Promise<string | null> {
   const res = await gh(`/repos/${repo}/contents/${path}${at(ref)}`, await repoToken(repo), {
     headers: { Accept: 'application/vnd.github.raw+json' },

@@ -93,7 +93,7 @@ export async function runDesignAgent(history: ChatMessage[], state: PrototypeSta
   const agent = new Agent({
     id: 'twd-design',
     name: 'TWD Design',
-    instructions: loadInstructions() + (ctx.brief ? BRIEF_TURN : ctx.fresh ? FRESH_TURN : ''),
+    instructions: loadInstructions(ctx.design?.base) + (ctx.brief ? BRIEF_TURN : ctx.fresh ? FRESH_TURN : ''),
     model,
     tools: prototypeTools(state, ctx),
   });

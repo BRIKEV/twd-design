@@ -57,6 +57,7 @@ Fly.io, Railway, ECS, Cloud Run with min instances 1).
 
 - [Working in Slack](./guides/working-in-slack.md): what your team sees, from the first mention to the PR
 - [Your design guide](./guides/design-md.md): the `DESIGN.md` that makes prototypes look like your product
+- [Your product base](./guides/base-html.md): the `base.html` with your app's shell, sign-in and components that prototypes start from
 
 ## Reference
 

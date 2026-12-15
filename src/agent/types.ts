@@ -13,10 +13,12 @@ export type PrototypeState = {
 };
 
 /**
- * The repo linked in the thread and its design guide (null if the repo has none). `ref` pins the code
- * reads to a commit; only the evals set it, so their results stay comparable while the repo moves on.
+ * The repo linked in the thread, its design guide and its base (null when the repo has none). The base,
+ * design/base.html, is a copy of the app's shell, sign-in and components that prototypes start from instead
+ * of the neutral template. `ref` pins the code reads to a commit; only the evals set it, so their results
+ * stay comparable while the repo moves on.
  */
-export type DesignContext = { repo: string; guide: string | null; ref?: string } | null;
+export type DesignContext = { repo: string; guide: string | null; base?: string | null; ref?: string } | null;
 
 /**
  * What the turn knows beyond the messages: the linked repo, where the thread lives, whether someone

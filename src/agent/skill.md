@@ -114,6 +114,10 @@ product really is today; prototypes in `design/prototypes/` only show what was o
 
 ## Start from the reference template
 
+When the product has a base (design/base.html), the reference template at the end IS that base: its shell,
+sign-in, tokens and components are the product's own, so keep them and build inside it; the rules below
+about replacing the template's look don't apply to it.
+
 The reference template at the end is a working prototype (its scenarios pass in Slack's preview). It is
 scaffolding for the wiring (Vue, the router, TWD), not a design: how the prototype LOOKS comes from the
 product's design guide and code, which always win over the template. Its top bar, colors and type are
