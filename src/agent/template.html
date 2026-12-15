@@ -37,7 +37,7 @@
     </div>
   </header>
 
-  <main id="app" class="mx-auto max-w-5xl px-4 py-10 pb-20">
+  <main id="app" class="mx-auto max-w-5xl px-4 py-10">
 
     <!-- DEV: route /login · no session required; with a session, redirect to /projects -->
     <section v-if="route.name === 'login'" class="mx-auto max-w-sm rounded-card bg-white p-6 shadow-md">
@@ -146,15 +146,6 @@
               @click="deleteProject()">Yes, delete project</button>
     </div>
   </dialog>
-
-  <!-- PROTOTYPE ONLY: screen switcher for reviewers -->
-  <nav aria-label="Prototype screens"
-       class="fixed inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-4 bg-[#123956] px-4 py-2 text-sm text-gray-200">
-    <a v-for="screen in SCREENS" :key="screen.path" :href="`#${screen.path}`" class="hover:text-white">{{ screen.label }}</a>
-    <span class="ml-auto hidden text-xs text-[#9fd8da] sm:inline">
-      Prototype · tests by <a href="https://twd.dev" target="_blank" rel="noopener" class="underline hover:text-white">TWD</a>
-    </span>
-  </nav>
 </div>
 
 <script>
@@ -199,14 +190,6 @@
     { name: 'project', path: '/projects/:id', session: true },
     { name: 'new-details', path: '/new/details', session: true },
     { name: 'new-review', path: '/new/review', session: true },
-  ];
-  // One example path per screen, for the "Prototype screens" bar. Keep it in sync with ROUTES.
-  const SCREENS = [
-    { label: 'Log in', path: '/login' },
-    { label: 'Projects', path: '/projects' },
-    { label: 'Project', path: '/projects/p1' },
-    { label: 'New: details', path: '/new/details' },
-    { label: 'New: review', path: '/new/review' },
   ];
   const route = reactive({ name: '', params: {} });
 
@@ -278,7 +261,7 @@
 
   createApp({
     setup: () => ({
-      ...toRefs(state), route, SCREENS, deleteDialog, visibleProjects, currentProject,
+      ...toRefs(state), route, deleteDialog, visibleProjects, currentProject,
       navigate, login, logout, toReview, createProject, deleteProject,
     }),
   }).mount('#prototype');

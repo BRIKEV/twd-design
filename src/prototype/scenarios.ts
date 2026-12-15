@@ -154,7 +154,7 @@ function runInPage(ids: string[], names: Record<string, string>): Promise<Result
     };
     // The app shell may be a header, a sidebar or both: its outermost header, aside and nav outside #app.
     const shell = Array.from(document.querySelectorAll('header, aside, nav'))
-      .filter((el) => !el.closest('#app, dialog, #twd-sidebar-root, [aria-label="Prototype screens"]')
+      .filter((el) => !el.closest('#app, dialog, #twd-sidebar-root')
         && !el.parentElement?.closest('header, aside, nav'));
     const places: [string, Element | null][] = [
       ['#app', document.querySelector('#app')],

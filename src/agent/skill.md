@@ -85,12 +85,11 @@ placeholders: when the guide describes a shell (a sidebar, a bottom nav), its ty
 components, build those. Build every new prototype by adapting the template, not from scratch:
 
 - **Keep verbatim**: the form-submission shim, the Vue structure (`initialState()`, `state`, `route`,
-  `createApp({ setup })` mounted on `#prototype`, never `#root`), the hash router (`ROUTES`, `SCREENS`,
+  `createApp({ setup })` mounted on `#prototype`, never `#root`), the hash router (`ROUTES`,
   `matchRoute`, `navigate`, `currentPath`, the `hashchange` + `popstate` listeners), `resetApp()`, the script
   tags and versions, the TWD setup (the `<script id="scenarios">` block with `function scenarios()`, pace,
-  `initTWD` options, `beforeEach(() => resetApp())`), and the "Prototype screens" bar's look and its
-  "Prototype · tests by TWD" mark. The bar is scaffolding: it keeps TWD's colors even when the product's
-  design guide uses others.
+  `initTWD` options, `beforeEach(() => resetApp())`). Add no bar, banner or screen switcher of your own: the
+  prototype is the product's screens, and TWD's sidebar is where people run the scenarios.
 - **Replace**: the app shell and the look (following the design guide; the shell keeps
   `<nav aria-label="Main">`), the domain (screens, state, fake data, actions), the copy, the `@theme`
   tokens, the `DEV:` comments and the scenarios.
@@ -112,8 +111,6 @@ components, build those. Build every new prototype by adapting the template, not
 - Every screen AND every step of a flow (cart → checkout → done, details → review) is its own route in
   `ROUTES`, never a `step` variable inside one screen. A detail screen takes a parameter (`/projects/:id`,
   read as `route.params.id`). Guard routes in `navigate` (a session, a draft that must exist first).
-- Add one example path per screen to `SCREENS`, in `ROUTES` order: the "Prototype screens" bar links to
-  them.
 - One `<section v-if="route.name === '<name>'">` (then `v-else-if`) per route inside `<main id="app">`, so
   ONLY the current screen exists in the DOM. Keep `<main id="app">`: it is the screen scenarios query.
 - Navigate with links to `#/<path>` or by calling `navigate('/<path>')`.
@@ -181,7 +178,7 @@ must be impossible to confuse:
 
 - **The spec**: what to build. The markup, the copy, the states, the flow, and the `DEV:` comments.
 - **Prototype scaffolding**: what only exists so the file works on its own (the shim, the hash router, the
-  fake data, `resetApp`, the "Prototype screens" bar). It stays in the template's `PROTOTYPE ONLY` script
+  fake data, `resetApp`). It stays in the template's `PROTOTYPE ONLY` script
   block and comments. Development does NOT build any of this.
 
 - Real routes, endpoints, payloads and data sources go ONLY in `<!-- DEV: ... -->` comments next to the
