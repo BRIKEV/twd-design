@@ -30,6 +30,9 @@ export const config = {
   // Run each new version's TWD scenarios in headless Chrome and let the model fix failures before
   // posting. On unless SCENARIO_CHECK=off.
   scenarioCheck: env.SCENARIO_CHECK !== 'off',
+  // A new thread starts with a short brief (what people can do, how it will look, what is assumed) and a
+  // "Make the prototype" button, before any prototype. On unless BRIEF=off: then the first turn builds.
+  brief: env.BRIEF !== 'off',
   // On SIGTERM, how long to wait for running turns before exiting.
   shutdownTimeoutMs: Number(env.SHUTDOWN_TIMEOUT_MS ?? 60_000),
 };

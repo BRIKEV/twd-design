@@ -5,7 +5,7 @@
 
 import { describe, test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { setBriefFirst } from '../../src/slack/turn.ts';
+import { config } from '../../src/config.ts';
 import { fakeFetch } from '../helpers/fake-fetch.ts';
 import { githubRepo } from '../helpers/github-repo.ts';
 import { decide, scriptedModel } from '../helpers/scripted-model.ts';
@@ -26,8 +26,8 @@ const V1 = '<main id="app"><h1>Settings</h1><label>Karma channel ID <input></lab
 
 describe('A thread starts with a brief, and the prototype comes when someone asks for it', () => {
   const net = fakeFetch();
-  setBriefFirst(true);
-  after(() => { net.restore(); setBriefFirst(false); });
+  config.brief = true;
+  after(() => { net.restore(); config.brief = false; });
   const slack = slackWorkspace(net);
   githubRepo(net, 'acme/web', { files: { 'design/DESIGN.md': '# Acme', 'src/pages/settings.tsx': 'export const Settings = () => null;' } });
   const model = scriptedModel();

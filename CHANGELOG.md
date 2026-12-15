@@ -7,7 +7,7 @@ All notable changes to this project are documented here. The project follows [Se
 ### Added
 - A thread starts with a brief instead of a prototype: what people can do, how it will look and what was
   assumed, in a short Slack message for product and design, with the details for development in `brief.md`.
-  Replying adjusts it; **Make the prototype** builds from it.
+  Replying adjusts it; **Make the prototype** builds from it. `BRIEF=off` builds on the first turn as before.
 - A product base: when the repo has `design/base.html` (the app's shell, sign-in, tokens and components in one
   prototype file), prototypes start from it instead of the neutral template. The docs have a prompt to
   generate it with a coding agent.

@@ -22,10 +22,6 @@ export async function drainTurns(timeoutMs: number) {
 }
 
 export const isAccepting = () => accepting;
-
-// Every thread starts with a brief. Stories about something else turn it off to start from a prototype.
-let briefFirst = true;
-export const setBriefFirst = (on: boolean) => { briefFirst = on; };
 export const isBusy = (channel: string, threadTs: string) => running.has(`${channel}:${threadTs}`);
 
 /** Someone pressed Stop: the running turn on that thread ends without posting its version. */
@@ -180,7 +176,7 @@ export async function handleTurn({ client, botUserId, channel, threadTs, message
       .catch(() => undefined);
 
     // Until there is a prototype, a turn writes the brief; the button under it builds.
-    const brief = briefFirst && !versions.length && !approved && !build && !fresh;
+    const brief = config.brief && !versions.length && !approved && !build && !fresh;
     const started = Date.now();
     const { text, usage, scenarios } = await runDesignAgent(history, state, { design, threadUrl, approved, issue, brief, fresh }, stop.signal);
     log.info('turn', {

@@ -75,6 +75,7 @@ and finds the installation for that repo by itself.
 | `MAX_TURNS_PER_THREAD` | `15` | After this many bot replies, the thread asks you to start a new one. Caps cost per thread. |
 | `MODEL_TIMEOUT_MS` | `480000` (8 min) | The longest one model call may take, its retries included. When the provider stops answering, the thread is told so instead of waiting 15 minutes or more; during a fix round, the version is posted as it is, saying which scenarios fail. |
 | `SHUTDOWN_TIMEOUT_MS` | `60000` | On `SIGTERM`, how long to wait for running turns before exiting. |
+| `BRIEF` | on | A thread starts with a brief (what people can do, how it will look, what is assumed, with `brief.md` for developers) and a **Make the prototype** button. `off` builds the prototype on the first turn. |
 | `SCENARIO_CHECK` | on | Each new version's TWD scenarios run in headless Chrome before it is posted; failures go back to the model to fix (up to 3 rounds). `off` skips it, for example where no browser can run. The Docker image includes Chromium; outside Docker, Puppeteer's own Chrome is used. |
 
 ## Health and logs

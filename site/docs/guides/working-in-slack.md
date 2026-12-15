@@ -55,6 +55,8 @@ To adjust it, mention the bot in the thread: it writes the whole brief again wit
 right, press **Make the prototype**. The prototype is for trying the idea and agreeing on it; development
 builds the real thing from it.
 
+Self-hosters can skip the brief with `BRIEF=off`: the first turn then builds the prototype straight away.
+
 ## Iterate
 
 Each version is an `.html` file in the thread. Open it to click through the screens and run its TWD
