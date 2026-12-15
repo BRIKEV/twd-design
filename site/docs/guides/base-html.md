@@ -14,7 +14,8 @@ each prototype rebuilds the shell and the sign-in from a description, and fills 
 template (an email and password sign-in in a product that signs in with Slack, a top bar in an app with a
 sidebar). With a base, those parts are already right, and the bot only designs what was asked.
 
-It is also where designers set the bar once: whatever the base gets right, every prototype gets right.
+It is also where designers set the bar once: whatever the base gets right, every prototype gets right. See
+[what your design team maintains](./design-files.md) for when to update it.
 
 ## Where it goes
 

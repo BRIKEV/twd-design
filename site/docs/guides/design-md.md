@@ -10,7 +10,8 @@ repo, the bot reads this file on every turn and builds prototypes with your colo
 words. Without it, prototypes use a neutral look.
 
 It is also useful on its own: a short, written description of your UI that new people, designers and
-other tools can read.
+other tools can read. It is one of [the two files your design team maintains](./design-files.md), with the
+[product base](./base-html.md).
 
 ## Where it goes
 

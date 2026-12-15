@@ -117,8 +117,12 @@ export default defineConfig({
         },
         {
           text: 'Guides',
+          items: [{ text: 'Working in Slack', link: '/docs/guides/working-in-slack' }],
+        },
+        {
+          text: 'For your design team',
           items: [
-            { text: 'Working in Slack', link: '/docs/guides/working-in-slack' },
+            { text: 'What you maintain', link: '/docs/guides/design-files' },
             { text: 'Your design guide', link: '/docs/guides/design-md' },
             { text: 'Your product base', link: '/docs/guides/base-html' },
           ],
