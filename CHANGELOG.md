@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The project follows [Se
 
 ## [Unreleased]
 
+### Added
+- A thread starts with a brief instead of a prototype: what people can do, how it will look and what was
+  assumed, in a short Slack message for product and design, with the details for development in `brief.md`.
+  Replying adjusts it; **Make the prototype** builds from it.
+- **Start over** under the latest version: a new prototype from everything agreed in the thread, without
+  the current one, for a prototype that has drifted or a product whose look changed.
+
 ## [0.6.0] - 2026-12-15
 
 Image: `ghcr.io/brikev/twd-design:0.6.0`. Render services built from the Blueprint move to `:0.6` on their next sync.

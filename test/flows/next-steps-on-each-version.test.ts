@@ -23,7 +23,7 @@ describe('Each version comes with what you can do next', () => {
     root = await slack.post('U_ANA', slack.mention('a login screen for <https://github.com/acme/web>'));
 
     const next = slack.lastReply(root);
-    assert.deepEqual(slack.buttons(next), ['Approve and open PR']);
+    assert.deepEqual(slack.buttons(next), ['Approve and open PR', 'Start over']);
     assert.match(slack.textOf(next), /v1/);
     assert.match(slack.textOf(next), /mention me in the thread/i);
     assert.match(slack.textOf(next), /turn 1 of 15/);
@@ -41,7 +41,7 @@ describe('Each version comes with what you can do next', () => {
     assert.deepEqual(slack.buttons(v1Next), []);
     assert.match(slack.textOf(v1Next), /Replaced by v2/);
     const v2Next = slack.lastReply(root);
-    assert.deepEqual(slack.buttons(v2Next), ['Approve and open PR', 'Back to v1']);
+    assert.deepEqual(slack.buttons(v2Next), ['Approve and open PR', 'Back to v1', 'Start over']);
     assert.match(slack.textOf(v2Next), /turn 2 of 15/, 'the buttons are not counted as turns');
   });
 
@@ -65,7 +65,7 @@ describe('Each version comes with what you can do next', () => {
     assert.equal(versions[2].html, versions[0].html);
     assert.equal(model.calls(), calls, 'no model call, no cost');
     assert.match(slack.textOf(slack.botReplies(root).at(-2)), /Back to v1/);
-    assert.deepEqual(slack.buttons(slack.lastReply(root)), ['Approve and open PR', 'Back to v2']);
+    assert.deepEqual(slack.buttons(slack.lastReply(root)), ['Approve and open PR', 'Back to v2', 'Start over']);
   });
 
   test('Ana approves: the PR has the version she approved, and the buttons show who approved it', async () => {

@@ -8,6 +8,8 @@ export type PrototypeState = {
   /** Tool calls made this turn, for the logs (e.g. "write:16339", "edit:2", "pr:#6"). */
   calls: string[];
   pr?: { url: string; number: number; branch: string };
+  /** The brief written this turn: the Slack message, and brief.md with the details for development. */
+  brief?: { summary: string; details: string };
 };
 
 /**
@@ -17,7 +19,16 @@ export type PrototypeState = {
 export type DesignContext = { repo: string; guide: string | null; ref?: string } | null;
 
 /**
- * What the turn knows beyond the messages: the linked repo, where the thread lives, and whether someone
- * pressed Approve (the only way a pull request gets opened).
+ * What the turn knows beyond the messages: the linked repo, where the thread lives, whether someone
+ * pressed Approve (the only way a pull request gets opened), and what kind of turn it is:
+ * - brief: the first turn of a thread writes a brief, never a prototype;
+ * - fresh: someone pressed Start over, so the current prototype is left out and a new one is written.
  */
-export type TurnContext = { design: DesignContext; threadUrl?: string; approved?: boolean; issue?: number | null };
+export type TurnContext = {
+  design: DesignContext;
+  threadUrl?: string;
+  approved?: boolean;
+  issue?: number | null;
+  brief?: boolean;
+  fresh?: boolean;
+};

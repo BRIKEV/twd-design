@@ -8,7 +8,7 @@ export const BOT = 'U_BOT';
 const CHANNEL = 'C_DESIGN';
 
 type Block = { type: string; [k: string]: any };
-type Message = SlackMessage & { ts: string; thread_ts: string; html?: string; blocks?: Block[] };
+type Message = SlackMessage & { ts: string; thread_ts: string; html?: string; content?: string; blocks?: Block[] };
 type View = { id: string; type: string; callback_id?: string; title?: any; blocks: Block[]; private_metadata?: string; [k: string]: any };
 
 /** Every piece of text in some blocks, flattened: what a person reads. */
@@ -90,7 +90,12 @@ export function slackWorkspace(net: FakeNet) {
       uploadV2: async ({ thread_ts, filename, content, initial_comment }: any) => {
         const url = `https://files.slack.test/${clock}/${filename}`;
         net.routes[`GET ${url}`] = () => new Response(content);
-        append(thread_ts, { user: BOT, bot_id: 'B_BOT', text: initial_comment, html: content, files: [{ name: filename, filetype: 'html', url_private_download: url }] });
+        const filetype = filename.split('.').pop();
+        append(thread_ts, {
+          user: BOT, bot_id: 'B_BOT', text: initial_comment, content,
+          ...(filetype === 'html' ? { html: content } : {}),
+          files: [{ name: filename, filetype, url_private_download: url }],
+        });
         return { ok: true };
       },
     },
@@ -205,6 +210,8 @@ export function slackWorkspace(net: FakeNet) {
     controls: (root: Message) => botReplies(root).filter((m) => buttonsIn(m.blocks).length).at(-1),
     /** The prototype versions the bot attached to the thread, oldest first. */
     versions: (root: Message) => botReplies(root).filter((m) => m.html).map((m) => ({ name: m.files![0].name!, html: m.html! })),
+    /** Other files the bot attached (a brief.md), oldest first. */
+    attachments: (root: Message) => botReplies(root).filter((m) => m.files && !m.html).map((m) => ({ name: m.files![0].name!, text: m.text ?? '', content: m.content! })),
     /** What a message says, its blocks included. */
     textOf: (m: Message | View | undefined) => [m && 'text' in m && typeof m.text === 'string' ? m.text : '', blockText(m?.blocks)].filter(Boolean).join('\n'),
     buttons: (m: Message | View | undefined) => buttonsIn(m?.blocks).map((b) => b.text?.text as string),

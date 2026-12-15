@@ -16,6 +16,8 @@ export type SlackMessage = { user?: string; bot_id?: string; text?: string; ts?:
 export const SAID = 'twd_said';
 export const UI = 'twd_ui';
 export type NextSteps = { ts: string; version: number; turn: number };
+/** The brief's details for development, attached to its message. */
+export const BRIEF_FILE = 'brief.md';
 
 /**
  * The Slack thread IS the state, so there is no database:
@@ -37,6 +39,7 @@ export async function loadThread(
   const userTexts: string[] = [];
   const versions: SlackFile[] = [];
   let nextSteps: NextSteps | undefined;
+  let briefTs: string | undefined; // the buttons under the latest brief
   let botTurns = 0;
   let botInThread = false;
   let askedRepo = false;
@@ -51,12 +54,17 @@ export async function loadThread(
       const p = m.metadata!.event_payload ?? {};
       if (p.kind === 'next_steps' && m.ts) nextSteps = { ts: m.ts, version: Number(p.version), turn: Number(p.turn) };
       if (p.kind === 'ask_repo') askedRepo = true;
+      if (p.kind === 'brief' && m.ts) briefTs = m.ts;
     } else if (m.user === botUserId) {
       botTurns++;
       botInThread = true;
       const html = m.files?.find((f) => f.filetype === 'html' || f.name?.endsWith('.html'));
       if (html) versions.push(html);
-      if (m.text) history.push({ role: 'assistant', content: m.text });
+      // A brief: its message, and brief.md read back so the turn that builds sees the details too.
+      const brief = m.files?.find((f) => f.name === BRIEF_FILE);
+      const details = brief?.url_private_download && withHtml ? await downloadFile(brief.url_private_download) : null;
+      const text = [m.text, details && `${BRIEF_FILE}:\n${details}`].filter(Boolean).join('\n\n');
+      if (text) history.push({ role: 'assistant', content: text });
     } else if (m.bot_id && m.ts === threadTs) {
       // The message that started the thread is its topic, whoever posted it (an issue tracker's
       // summary, for example). Other apps' replies inside the thread stay out: notifications, not requests.
@@ -75,7 +83,7 @@ export async function loadThread(
   if (withHtml && lastHtml?.url_private_download) state.html = await downloadFile(lastHtml.url_private_download);
 
   const repo = findRepo(userTexts);
-  return { history, state, botTurns, botInThread, askedRepo, repo, issue: findIssue(userTexts, repo), versions, nextSteps };
+  return { history, state, botTurns, botInThread, askedRepo, repo, issue: findIssue(userTexts, repo), versions, nextSteps, briefTs };
 }
 
 async function fetchReplies(client: WebClient, channel: string, threadTs: string) {

@@ -11,7 +11,7 @@ can share with PMs, designers and developers before they start.
 ## Say hi
 
 Mention the bot with nothing else, or with "help", and it answers with what it does, how to work with it,
-and four examples. Click one and it is posted in the thread as your request, and the bot designs it.
+and four examples. Click one and it is posted in the thread as your request, and the bot answers with its brief.
 
 That answer is fixed text: it costs nothing and never changes.
 
@@ -38,11 +38,28 @@ the right file.
 While it works, Slack shows that the bot is working with a **Stop** button. Stopping throws away the
 version in progress: the last one posted is still the current one.
 
+## Read the brief
+
+The bot's first answer in a thread is a brief, not a prototype: a short message the whole team can read
+in seconds.
+
+- **What people can do**: the actions and what happens, in the product's words.
+- **How it will look**: the screen it changes or adds, and the parts of the product it reuses.
+- **Assuming**: the decisions it took where the request was open ("the channel is typed as an ID, there
+  is no list to pick from"). Nobody has to answer them; reply only if one is wrong.
+
+The details for developers (the code it follows, data and endpoints, states, permissions, what is out of
+scope) are in the attached `brief.md`.
+
+To adjust it, mention the bot in the thread: it writes the whole brief again with the change. When it reads
+right, press **Make the prototype**. The prototype is for trying the idea and agreeing on it; development
+builds the real thing from it.
+
 ## Iterate
 
 Each version is an `.html` file in the thread. Open it to click through the screens and run its TWD
 scenarios. Before posting it, the bot runs those scenarios in a headless browser and fixes any that fail,
-so the version says "✅ 4 TWD scenarios pass". If one still fails after two fixes, the version says which
+so the version says "✅ 4 TWD scenarios pass". If one still fails after three fixes, the version says which
 one, and you can ask the bot to fix it.
 
 Under the latest version:
@@ -51,6 +68,7 @@ Under the latest version:
 |---|---|
 | **Approve and open PR** | Posts your approval in the thread and opens the pull request with this version. |
 | **Back to vN** | Posts the previous version again as a new one. No model call. |
+| **Start over** | Builds a new prototype from everything agreed in the thread, without looking at the current one. For when a prototype has drifted, or the product's look changed. |
 | **Pick repo** | Lists the repos where the GitHub App is installed, and which ones have a design guide. Shown until a repo is linked. |
 
 To change anything, mention the bot in the thread: "@twd-design and on mobile?", "@twd-design remove the

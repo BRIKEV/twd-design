@@ -45,6 +45,22 @@ async function generate(agent: Agent, messages: Parameters<Agent['generate']>[0]
   }
 }
 
+const BRIEF_TURN = `
+
+## This turn
+
+This is the first turn of the thread: write the brief with \`write_brief\`, following "The brief". You can read the
+product's code; you can't write the prototype yet. If the message is only a question, answer it without a brief.
+`;
+
+const FRESH_TURN = `
+
+## This turn
+
+Someone pressed Start over: write a new prototype with \`write_prototype\` from the reference template and everything
+agreed in this thread (the brief, the changes asked for since). There is no current prototype to keep or edit.
+`;
+
 /** Fix rounds after the first run, before the version is posted as it is. */
 const FIX_ROUNDS = 3;
 
@@ -77,11 +93,13 @@ export async function runDesignAgent(history: ChatMessage[], state: PrototypeSta
   const agent = new Agent({
     id: 'twd-design',
     name: 'TWD Design',
-    instructions: loadInstructions(),
+    instructions: loadInstructions() + (ctx.brief ? BRIEF_TURN : ctx.fresh ? FRESH_TURN : ''),
     model,
     tools: prototypeTools(state, ctx),
   });
 
+  // Start over: the model never sees the current prototype, and there is nothing to edit.
+  if (ctx.fresh) state.html = null;
   const messages = [...designMessages(ctx.design, ctx.issue), ...prototypeMessages(state), ...history];
   const options = { maxSteps: 16, providerOptions, abortSignal, tracingContext };
   const first = await generate(agent, messages, options);

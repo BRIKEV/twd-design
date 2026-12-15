@@ -9,8 +9,9 @@ const context = (text: string): KnownBlock => ({ type: 'context', elements: [md(
 
 const HOW_IT_WORKS =
   '1. *Ask for a screen* here. Paste the repo link, or pick it later, to use its design guide.\n' +
-  '2. *To change it, mention me in the thread*: "and on mobile?", "remove the banner"…\n' +
-  '3. *Approve* it and I open a pull request for developers.';
+  '2. I reply with a short *brief*. Adjust it in the thread, then press *Make the prototype*.\n' +
+  '3. *To change the prototype, mention me in the thread*: "and on mobile?", "remove the banner"…\n' +
+  '4. *Approve* it and I open a pull request for developers.';
 
 export const EXAMPLES = [
   { label: 'A login screen', request: 'A login screen with email and password, and a "forgot password" link' },
@@ -38,6 +39,7 @@ export function nextStepsBlocks({ version, turn, maxTurns, repo, github }: NextS
   const buttons = [
     ...(github ? [{ type: 'button' as const, style: 'primary' as const, action_id: 'twd_approve', text: plain('Approve and open PR'), value: String(version) }] : []),
     ...(version > 1 ? [{ type: 'button' as const, action_id: 'twd_back', text: plain(`Back to v${version - 1}`), value: String(version - 1) }] : []),
+    { type: 'button' as const, action_id: 'twd_start_over', text: plain('Start over'), value: String(version) },
     ...(github && !repo ? [{ type: 'button' as const, action_id: 'twd_pick_repo', text: plain('Pick repo'), value: 'link' }] : []),
   ];
   const lines = [`*v${version}* · To change something, mention me in the thread · turn ${turn} of ${maxTurns}`];
@@ -46,6 +48,20 @@ export function nextStepsBlocks({ version, turn, maxTurns, repo, github }: NextS
 }
 
 export const replacedBlocks = (version: number, by: number) => [context(`v${version} · Replaced by v${by}`)];
+
+/** Says what a prototype is for: trying the idea, not the finished product or how it will be built. */
+const PROTOTYPE_IS =
+  '_The prototype is for trying the idea and agreeing on it. Development builds the real thing from it._';
+
+/** Under a brief: the button that builds the prototype from it. */
+export function briefBlocks(): KnownBlock[] {
+  return [
+    { type: 'actions', elements: [{ type: 'button', style: 'primary', action_id: 'twd_build', text: plain('Make the prototype'), value: 'brief' }] },
+    context(`${PROTOTYPE_IS}\nTo adjust the brief, mention me in the thread.`),
+  ];
+}
+export const briefUsedBlocks = (user: string) => [context(`Prototype requested by <@${user}>`)];
+export const briefReplacedBlocks = () => [context('Replaced by a newer brief')];
 export const approvedBlocks = (version: number, user: string) => [context(`v${version} · Approved by <@${user}>`)];
 
 /** What the modal remembers between the click and the submit. */

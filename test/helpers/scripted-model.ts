@@ -19,6 +19,7 @@ export const decide = {
   list: (path: string): Step => [call('list_repo_files', { path })],
   read: (path: string): Step => [call('read_repo_file', { path })],
   plan: (code: string, contract = 'button "Checkout" → #app: <button>Checkout</button>'): Step => [call('plan_scenarios', { code, contract })],
+  brief: (summary: string, details: string): Step => [call('write_brief', { summary, details })],
   reply: (text: string): Step => [{ type: 'text', text }],
 };
 

@@ -2,7 +2,7 @@ import type { WebClient } from '@slack/web-api';
 import { config } from '../config.ts';
 import { installedRepos, pendingPrototypes } from '../github/repos.ts';
 import { errorFields, log } from '../log.ts';
-import { approvedBlocks, askRepoAnswered, homeView, nextStepsBlocks, pendingBlocks, pickRepoLoading, pickRepoModal, type PickRepoMeta } from './blocks.ts';
+import { approvedBlocks, askRepoAnswered, briefUsedBlocks, homeView, nextStepsBlocks, pendingBlocks, pickRepoLoading, pickRepoModal, type PickRepoMeta } from './blocks.ts';
 import { downloadFile, loadThread, SAID } from './thread.ts';
 import { handleTurn, isBusy, postVersion, stopTurn } from './turn.ts';
 
@@ -60,6 +60,23 @@ export async function onAction({ body, client }: { body: ActionBody; client: Web
         }));
       }
       await approve(client, botUserId, { channel, threadTs, nextTs: message.ts, version, user });
+      return;
+    }
+
+    if (action.action_id === 'twd_build') {
+      if (isBusy(channel, threadTs)) return void (await tell('Still working on it, try again when it is posted.'));
+      if (latest) return void (await tell(`The prototype is already made (v${latest}). Mention me in the thread to change it.`));
+      await client.chat.update({ channel, ts: message.ts, text: 'Prototype requested', blocks: briefUsedBlocks(user) });
+      const ts = await sayFor(client, user, channel, threadTs, 'Make the prototype.');
+      await handleTurn({ client, botUserId, channel, threadTs, messageTs: ts, build: true });
+      return;
+    }
+
+    if (action.action_id === 'twd_start_over') {
+      if (isBusy(channel, threadTs)) return void (await tell('Still working on a version, try again when it is posted.'));
+      if (version !== latest) return void (await tell(`v${version} is not the latest version (v${latest}). Start over from the latest one.`));
+      const ts = await sayFor(client, user, channel, threadTs, 'Start over: a new prototype from everything agreed in this thread.');
+      await handleTurn({ client, botUserId, channel, threadTs, messageTs: ts, fresh: true });
       return;
     }
 

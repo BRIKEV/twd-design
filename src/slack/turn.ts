@@ -5,8 +5,8 @@ import type { DesignContext } from '../agent/types.ts';
 import { AppNotInstalledError } from '../github/client.ts';
 import { readRepoFile } from '../github/files.ts';
 import { errorFields, log } from '../log.ts';
-import { askRepoBlocks, nextStepsBlocks, replacedBlocks } from './blocks.ts';
-import { loadThread, UI, type NextSteps } from './thread.ts';
+import { askRepoBlocks, briefBlocks, briefReplacedBlocks, nextStepsBlocks, replacedBlocks } from './blocks.ts';
+import { BRIEF_FILE, loadThread, UI, type NextSteps } from './thread.ts';
 
 // In-memory only: avoids two runs on the same thread at once, lets someone stop a running turn,
 // and lets shutdown wait for running turns.
@@ -22,6 +22,10 @@ export async function drainTurns(timeoutMs: number) {
 }
 
 export const isAccepting = () => accepting;
+
+// Every thread starts with a brief. Stories about something else turn it off to start from a prototype.
+let briefFirst = true;
+export const setBriefFirst = (on: boolean) => { briefFirst = on; };
 export const isBusy = (channel: string, threadTs: string) => running.has(`${channel}:${threadTs}`);
 
 /** Someone pressed Stop: the running turn on that thread ends without posting its version. */
@@ -29,7 +33,14 @@ export function stopTurn(channel: string, threadTs: string, user: string) {
   running.get(`${channel}:${threadTs}`)?.abort({ user });
 }
 
-type Turn = { client: WebClient; botUserId: string; channel: string; threadTs: string; messageTs: string; approved?: boolean };
+/**
+ * approved: someone pressed Approve. build: someone pressed Make the prototype under the brief.
+ * fresh: someone pressed Start over.
+ */
+type Turn = {
+  client: WebClient; botUserId: string; channel: string; threadTs: string; messageTs: string;
+  approved?: boolean; build?: boolean; fresh?: boolean;
+};
 
 /**
  * Shows that the bot is working, with the best Slack offers:
@@ -91,8 +102,32 @@ export async function postVersion(client: WebClient, v: NewVersion) {
   });
 }
 
+/** Posts a brief with brief.md attached and the Make the prototype button, replacing the previous brief's button. */
+async function postBrief(client: WebClient, b: { channel: string; threadTs: string; summary: string; details: string; previousTs?: string }) {
+  await client.files.uploadV2({
+    channel_id: b.channel,
+    thread_ts: b.threadTs,
+    filename: BRIEF_FILE,
+    title: BRIEF_FILE,
+    content: `${b.details}\n`,
+    initial_comment: b.summary,
+  });
+  if (b.previousTs) {
+    await client.chat
+      .update({ channel: b.channel, ts: b.previousTs, text: 'Replaced by a newer brief', blocks: briefReplacedBlocks() })
+      .catch((err) => log.warn('could not update the previous brief', errorFields(err)));
+  }
+  await client.chat.postMessage({
+    channel: b.channel,
+    thread_ts: b.threadTs,
+    text: 'Make the prototype, or mention me in the thread to adjust the brief',
+    blocks: briefBlocks(),
+    metadata: { event_type: UI, event_payload: { kind: 'brief' } },
+  });
+}
+
 /** One bot turn: read the thread, run the agent, post the new version (or the answer) in the thread. */
-export async function handleTurn({ client, botUserId, channel, threadTs, messageTs, approved }: Turn) {
+export async function handleTurn({ client, botUserId, channel, threadTs, messageTs, approved, build, fresh }: Turn) {
   const say = (text: string) => client.chat.postMessage({ channel, thread_ts: threadTs, text });
   const key = `${channel}:${threadTs}`;
   if (!accepting) {
@@ -108,7 +143,7 @@ export async function handleTurn({ client, botUserId, channel, threadTs, message
   let doneWorking: (() => Promise<unknown>) | undefined;
 
   try {
-    const { history, state, botTurns, askedRepo, repo, issue, versions, nextSteps } = await loadThread(client, botUserId, channel, threadTs);
+    const { history, state, botTurns, askedRepo, repo, issue, versions, nextSteps, briefTs } = await loadThread(client, botUserId, channel, threadTs);
     if (botTurns >= config.maxTurnsPerThread) {
       await say(`This thread hit the ${config.maxTurnsPerThread}-turn limit. Start a new thread to keep going.`);
       return;
@@ -143,11 +178,14 @@ export async function handleTurn({ client, botUserId, channel, threadTs, message
       .then((r) => r.permalink)
       .catch(() => undefined);
 
+    // Until there is a prototype, a turn writes the brief; the button under it builds.
+    const brief = briefFirst && !versions.length && !approved && !build && !fresh;
     const started = Date.now();
-    const { text, usage, scenarios } = await runDesignAgent(history, state, { design, threadUrl, approved, issue }, stop.signal);
+    const { text, usage, scenarios } = await runDesignAgent(history, state, { design, threadUrl, approved, issue, brief, fresh }, stop.signal);
     log.info('turn', {
       thread: key,
       turn: botTurns + 1,
+      kind: brief ? 'brief' : fresh ? 'start-over' : undefined,
       repo,
       designGuide: design?.guide?.length ?? null,
       ms: Date.now() - started,
@@ -166,7 +204,9 @@ export async function handleTurn({ client, botUserId, channel, threadTs, message
     }
 
     const reply = text?.trim() || 'Done.';
-    if (state.changed && state.html) {
+    if (state.brief) {
+      await postBrief(client, { channel, threadTs, ...state.brief, previousTs: briefTs });
+    } else if (state.changed && state.html) {
       const total = scenarios ? scenarios.passed + scenarios.failed.length : 0;
       const checked = !scenarios ? ''
         : scenarios.failed.length

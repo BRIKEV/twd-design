@@ -26,7 +26,7 @@ describe('Picking the repo from a list', () => {
     root = await slack.ask('U_BRUNO', 'an order history page with filters by date and status');
 
     next = slack.lastReply(root);
-    assert.deepEqual(slack.buttons(next), ['Approve and open PR', 'Pick repo']);
+    assert.deepEqual(slack.buttons(next), ['Approve and open PR', 'Start over', 'Pick repo']);
     assert.match(slack.textOf(next), /No repo linked/);
   });
 
@@ -43,7 +43,7 @@ describe('Picking the repo from a list', () => {
     await slack.submit('U_BRUNO', 'acme/web');
 
     assert.ok(slack.thread(root).some((m) => m.text?.startsWith('<@U_BRUNO>: Linked https://github.com/acme/web')));
-    assert.deepEqual(slack.buttons(next), ['Approve and open PR'], 'no need to pick it again');
+    assert.deepEqual(slack.buttons(next), ['Approve and open PR', 'Start over'], 'no need to pick it again');
 
     model.willDo(decide.edit({ old: '>Log in<', new: '>Sign in<' }), decide.reply('v2 with your design guide.'));
     const turnStart = model.calls();

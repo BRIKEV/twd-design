@@ -1,4 +1,5 @@
 import { createTool } from '@mastra/core/tools';
+import type { ToolsInput } from '@mastra/core/agent';
 import { z } from 'zod';
 import { listRepoFiles, readRepoFile } from '../github/files.ts';
 import { openPullRequest } from '../github/pull-request.ts';
@@ -8,7 +9,7 @@ import { ensureFormShim } from '../prototype/form-shim.ts';
 import type { PrototypeState, TurnContext } from './types.ts';
 
 // The tools close over this turn's state: nothing is shared between threads or stored.
-export function prototypeTools(state: PrototypeState, ctx: TurnContext) {
+export function prototypeTools(state: PrototypeState, ctx: TurnContext): ToolsInput {
   const writePrototype = createTool({
     id: 'write_prototype',
     description: 'Create or fully replace the prototype HTML. Use for the first version or a full redesign.',
@@ -78,6 +79,22 @@ export function prototypeTools(state: PrototypeState, ctx: TurnContext) {
       }
       state.calls.push(`plan:${(code.match(/\bit\(/g) ?? []).length}`);
       return { ok: true, next: 'Now write the page following the contract: each element as it writes it, the initial data as it lists it, each action as it says. Put the scenarios verbatim in <script id="scenarios">.' };
+    },
+  });
+
+  const writeBrief = createTool({
+    id: 'write_brief',
+    description:
+      'Post the brief for this thread, before any prototype: what the change solves and for whom, what people ' +
+      'can do, how it will look, and what you assume. People read it and press "Make the prototype".',
+    inputSchema: z.object({
+      summary: z.string().describe('The Slack message, in mrkdwn, for product and design: no file paths or code'),
+      details: z.string().describe('brief.md in Markdown, for development: code it follows, data, states, permissions, out of scope'),
+    }),
+    execute: async ({ summary, details }) => {
+      state.brief = { summary: summary.trim(), details: details.trim() };
+      state.calls.push(`brief:${summary.length}+${details.length}`);
+      return { ok: true, next: 'Posted with the "Make the prototype" button. Reply with nothing more than "Done."' };
     },
   });
 
@@ -180,6 +197,8 @@ export function prototypeTools(state: PrototypeState, ctx: TurnContext) {
     },
   });
 
+  // A brief turn can read the product and write the brief, nothing else: the prototype waits for the button.
+  if (ctx.brief) return { write_brief: writeBrief, list_repo_files: listFiles, read_repo_file: readFile };
   return {
     write_prototype: writePrototype,
     edit_prototype: editPrototype,

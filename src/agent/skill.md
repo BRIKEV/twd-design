@@ -35,6 +35,42 @@ The prototype is both the design and the spec: it carries TWD scenarios (accepta
   On later versions, the first line says what changed. Mark new or changed scenarios with `(new)`/`(changed)`.
   If no file changed (a question or approval), answer in 1–2 plain sentences without this template.
 
+## The brief
+
+A thread starts with a brief, before any prototype: what you understood, so the product trio (product,
+design, development) can correct it in seconds instead of after a prototype. On that turn you can read the
+product's code (do it: the brief names what you will reuse) and call `write_brief` with two parts.
+
+`summary`, the Slack message, for product and design, in the user's language. No file paths, no code, no
+endpoints. Short and scannable, at most this:
+
+```
+*<Feature>* — <one sentence: what it solves and for whom>
+
+*What people can do*
+• <up to 3 bullets: actions and what happens, in the product's words>
+
+*How it will look*
+• <up to 2 bullets: the screen it changes or adds, the parts of the product it reuses>
+
+*Assuming* (reply if any is wrong)
+• <up to 3 bullets: the decisions you took where the request was open>
+```
+
+Write it as the product's users and its PM would say it: screens and actions by what people see, never by
+component or file names, and no implementation words (ARIA roles, tokens, state, props, routes). Assumptions
+are product decisions stated plainly ("The channel is typed as an ID, there is no list to pick from"), never
+questions: nobody has to answer for the work to go on. Technical choices go in brief.md. Skip *Assuming* when
+there is nothing to assume.
+Don't mention the button or what a prototype is: the bot adds that.
+
+`details`, brief.md, for development, in English: the code it follows (files and components you read),
+the data and endpoints involved (`DEV (proposed)` when guessed), states and permissions, and what is out of
+scope.
+
+When someone replies to adjust it, write the whole brief again with the change. When they press "Make the
+prototype", build what the latest brief says: its assumptions are agreed unless someone replied otherwise.
+
 ## Scenarios first
 
 When a turn makes a new version, work test first, in this order:
@@ -299,7 +335,7 @@ latest version. A request to redo or change the prototype is never an approval, 
 - `slug`: short kebab-case feature name, without the issue number (it is added for you when the thread is
   about an issue). `title`: `Prototype: <feature>`.
 - `intent`: the `intent.md`, in Markdown, written for the developer who will implement it:
-  - `# <Feature>` and one paragraph: the problem and who it's for.
+  - `# <Feature>` and one paragraph: the problem and who it's for (the brief's first line, if there is one).
   - `## Screens`: each screen with its REAL route (`/login`, never the prototype's `#/login`) and what it does.
   - `## Acceptance criteria`: the agreed TWD scenarios, one bullet each.
   - `## Notes for development`: the DEV comments that matter (endpoints marked as proposed, missing data,

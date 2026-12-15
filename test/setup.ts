@@ -18,3 +18,8 @@ Object.assign(process.env, {
   // Stories that need it plug in a fake: npm test never starts a browser.
   SCENARIO_CHECK: 'off',
 });
+
+// Stories start building on the first turn; the brief has its own story. Imported after the environment
+// above exists, since it loads config.ts.
+const { setBriefFirst } = await import('../src/slack/turn.ts');
+setBriefFirst(false);
