@@ -85,7 +85,7 @@ placeholders: when the guide describes a shell (a sidebar, a bottom nav), its ty
 components, build those. Build every new prototype by adapting the template, not from scratch:
 
 - **Keep verbatim**: the form-submission shim, the Vue structure (`initialState()`, `state`, `route`,
-  `createApp({ setup })` mounted on `#prototype`, never `#root`), the hash router (`ROUTES`,
+  `createApp({ setup })` with the `v-icon` directive, mounted on `#prototype`, never `#root`), the hash router (`ROUTES`,
   `matchRoute`, `navigate`, `currentPath`, the `hashchange` + `popstate` listeners), `resetApp()`, the script
   tags and versions, the TWD setup (the `<script id="scenarios">` block with `function scenarios()`, pace,
   `initTWD` options, `beforeEach(() => resetApp())`). Add no bar, banner or screen switcher of your own: the
@@ -152,6 +152,11 @@ components, build those. Build every new prototype by adapting the template, not
   guide, keep a neutral palette.
 - When the product repo uses Tailwind, use the same classes and tokens it uses, so the markup can be
   ported almost as is.
+- Icons are Lucide, by name: `<span v-icon="'settings'" class="size-4"></span>` (kebab-case names from
+  lucide.dev; a product using `lucide-react`'s `<Settings />` → `'settings'`, `<LayoutGrid />` →
+  `'layout-grid'`). Size it with `size-*`, color it with `text-*`. The icon is decorative: the control keeps
+  its text or `aria-label`, so scenarios find it by the same name. Never draw icons by hand (SVG paths,
+  emoji). Use them where the design guide or the code has them: nav items, buttons, inputs.
 - Mobile-friendly by default (fluid widths, `max-w-*`, responsive prefixes where it matters).
 - Accessible markup: real buttons, labels (or `sr-only` labels), landmarks and headings.
 
@@ -161,7 +166,7 @@ Slack shows the file in a sandboxed iframe with a strict CSP.
 
 - **Works**: `sessionStorage`/`localStorage`, hash routing and `pushState`, `<dialog>.showModal()`,
   `crypto.randomUUID`, inline SVG and `data:` images, Google Fonts, and scripts from `cdn.jsdelivr.net`
-  (TWD, Vue, Tailwind).
+  (TWD, Vue, Tailwind, Lucide).
 - **Blocked**, never use them:
   - Form submission: handled by the template's shim, keep it.
   - `alert()`, `confirm()`, `prompt()`: use a `<dialog>` or an inline message.

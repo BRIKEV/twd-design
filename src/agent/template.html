@@ -18,6 +18,8 @@
   [v-cloak] { display: none !important; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/vue@3.5.45/dist/vue.global.prod.js"></script>
+<!-- Lucide icons, drawn by v-icon: <span v-icon="'settings'" class="size-4"></span> -->
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.84.0/dist/umd/lucide.min.js"></script>
 </head>
 <body class="min-h-screen bg-gray-50 text-gray-900 antialiased">
 
@@ -31,7 +33,9 @@
       <nav aria-label="Main" class="flex items-center gap-4 text-sm font-medium">
         <div v-if="session" class="flex items-center gap-4">
           <span class="text-gray-600">{{ session.name }}</span>
-          <button type="button" class="text-gray-700 hover:text-primary" @click="logout()">Log out</button>
+          <button type="button" class="flex items-center gap-1.5 text-gray-700 hover:text-primary" @click="logout()">
+            <span v-icon="'log-out'" class="size-4"></span>Log out
+          </button>
         </div>
       </nav>
     </div>
@@ -63,7 +67,9 @@
     <section v-else-if="route.name === 'projects'" class="mx-auto max-w-2xl">
       <div class="mb-6 flex items-center justify-between">
         <h1 class="text-3xl font-bold">Your projects</h1>
-        <a href="#/new/details" class="rounded-card bg-primary px-4 py-2 font-semibold text-white hover:bg-primary-hover">New project</a>
+        <a href="#/new/details" class="flex items-center gap-2 rounded-card bg-primary px-4 py-2 font-semibold text-white hover:bg-primary-hover">
+          <span v-icon="'plus'" class="size-4"></span>New project
+        </a>
       </div>
       <p v-if="notice" role="status" class="mb-4 text-sm font-medium text-success">{{ notice }}</p>
 
@@ -259,12 +265,19 @@
     navigate('/projects');
   }
 
+  // v-icon="'name'" draws a Lucide icon (the names on lucide.dev, kebab-case) inside the element, sized by
+  // it (size-4, size-5) and in its text color. Decorative: the control's text or aria-label names it.
+  const drawIcon = (el, { value }) => {
+    const node = window.lucide?.icons[String(value).replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase())];
+    el.replaceChildren(...(node ? [lucide.createElement(node, { width: '100%', height: '100%', 'aria-hidden': 'true' })] : []));
+  };
+
   createApp({
     setup: () => ({
       ...toRefs(state), route, deleteDialog, visibleProjects, currentProject,
       navigate, login, logout, toReview, createProject, deleteProject,
     }),
-  }).mount('#prototype');
+  }).directive('icon', { mounted: drawIcon, updated: drawIcon }).mount('#prototype');
   navigate(currentPath());
 
   // Scenarios await this in beforeEach so every scenario starts from the same state. It unmounts the
