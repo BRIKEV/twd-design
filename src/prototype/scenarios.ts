@@ -9,7 +9,15 @@ import { errorFields, log } from '../log.ts';
 // because the router uses history and hashes, which about:blank doesn't allow.
 
 export type ScenarioFailure = { name: string; error: string };
-export type ScenarioReport = { passed: number; failed: ScenarioFailure[]; skipped: number; pageErrors: string[]; ms: number };
+export type ScenarioReport = {
+  passed: number;
+  failed: ScenarioFailure[];
+  skipped: number;
+  pageErrors: string[];
+  ms: number;
+  /** Classes the page uses that produce no CSS (a token missing from @theme): they render as plain text. */
+  unstyled?: string[];
+};
 
 /** What checking a prototype answers: a report, or why there is none (no browser, the page broke). */
 export type ScenarioCheck = (html: string) => Promise<ScenarioReport | { unavailable: string }>;
@@ -144,9 +152,13 @@ function runInPage(ids: string[], names: Record<string, string>): Promise<Result
         return named.length ? named : [role];
       }).join(', ');
     };
+    // The app shell may be a header, a sidebar or both: its outermost header, aside and nav outside #app.
+    const shell = Array.from(document.querySelectorAll('header, aside, nav'))
+      .filter((el) => !el.closest('#app, dialog, #twd-sidebar-root, [aria-label="Prototype screens"]')
+        && !el.parentElement?.closest('header, aside, nav'));
     const places: [string, Element | null][] = [
       ['#app', document.querySelector('#app')],
-      ['the header', document.querySelector('#prototype header, body > header')],
+      ...shell.map((el): [string, Element] => [`the ${el.tagName === 'NAV' ? 'navigation' : el.tagName === 'ASIDE' ? 'sidebar' : 'header'}`, el]),
       ['the open dialog', document.querySelector('dialog[open]')],
     ];
     const lines = places.filter(([, el]) => el).map(([where, el]) => `In ${where}: ${listed(el!) || '(no roles)'}`);
@@ -167,6 +179,51 @@ function runInPage(ids: string[], names: Record<string, string>): Promise<Result
 }
 
 const BASE = { width: 1280, height: 800 };
+
+// Classes that only mark an element for other classes (group-hover:, peer-checked:) and produce no CSS.
+const MARKERS = /^(group|peer)(\/[\w-]+)?$/;
+
+/** The classes written in the page's markup (static `class="…"`, not Vue `:class` expressions). */
+export function classesIn(html: string): string[] {
+  const all = new Set<string>();
+  for (const m of html.matchAll(/\sclass="([^"]*)"/g)) {
+    for (const c of m[1].split(/\s+/)) if (c && !/[{}$]/.test(c) && !MARKERS.test(c)) all.add(c);
+  }
+  return [...all];
+}
+
+// Runs in the page: which of these classes no stylesheet rule styles. Tailwind's browser build writes CSS
+// only for the classes it sees in the DOM, so they are all put in a hidden element first.
+async function findUnstyled(classes: string[]): Promise<string[] | null> {
+  const probe = document.createElement('div');
+  probe.hidden = true;
+  probe.innerHTML = classes.map((c) => `<i class="${c.replace(/"/g, '')}"></i>`).join('') + '<i class="flex"></i>';
+  document.body.append(probe);
+  const selectors = () => {
+    const out: string[] = [];
+    const walk = (rules: CSSRuleList) => {
+      for (const rule of Array.from(rules)) {
+        if (rule instanceof CSSStyleRule) out.push(rule.selectorText);
+        if ('cssRules' in rule && (rule as CSSGroupingRule).cssRules) walk((rule as CSSGroupingRule).cssRules);
+      }
+    };
+    for (const sheet of Array.from(document.styleSheets)) {
+      try { walk(sheet.cssRules); } catch { /* a cross-origin sheet (Google Fonts) */ }
+    }
+    return out.join('\n');
+  };
+  const styled = (all: string, c: string) => all.includes(`.${CSS.escape(c)}`);
+  let all = '';
+  for (let i = 0; i < 20; i++) {
+    await new Promise((r) => setTimeout(r, 50));
+    all = selectors();
+    if (styled(all, 'flex')) break;
+  }
+  probe.remove();
+  // Tailwind never ran (blocked, offline): saying every class is unstyled would be wrong.
+  if (!styled(all, 'flex')) return null;
+  return classes.filter((c) => !styled(all, c));
+}
 
 /**
  * Syntax errors in the prototype's inline scripts, each with the script, the line and what is on it.
@@ -248,6 +305,10 @@ export const runScenarios: ScenarioCheck = async (html) => {
       })(),
       new Promise<never>((_, reject) => setTimeout(() => reject(new Error('the scenarios took more than 60 s')), 60_000)),
     ]);
+    // Only for Tailwind prototypes: a class with no rule is a token the page never declared in @theme.
+    const unstyled = /@tailwindcss\/browser/.test(html)
+      ? (await page.evaluate(findUnstyled, classesIn(html)).catch(() => null)) ?? []
+      : [];
     if (!results.length) {
       results.push({ name: 'Scenarios', status: 'fail', error: 'No scenario ran. Keep the initTWD block with 3–5 scenarios.' });
     }
@@ -257,6 +318,7 @@ export const runScenarios: ScenarioCheck = async (html) => {
       skipped: results.filter((r) => r.status === 'skip').length,
       pageErrors,
       ms: Date.now() - started,
+      ...(unstyled.length ? { unstyled } : {}),
     };
   } catch (err) {
     // The page never got to run its scenarios: that is a broken prototype, not a missing browser.

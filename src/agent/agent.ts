@@ -49,11 +49,20 @@ async function generate(agent: Agent, messages: Parameters<Agent['generate']>[0]
 const FIX_ROUNDS = 3;
 
 function fixRequest(html: string, report: ScenarioReport) {
+  const total = report.passed + report.failed.length;
   const failures = report.failed.map((f) => `- ${f.name}: ${f.error}`).join('\n');
   const errors = report.pageErrors.length ? `\n\nErrors in the page:\n${report.pageErrors.map((e) => `- ${e}`).join('\n')}` : '';
-  return `The TWD scenarios of this version ran in headless Chrome. ${report.failed.length} of ${report.passed + report.failed.length} failed:\n${failures}${errors}
+  const scenarios = report.failed.length
+    ? `The TWD scenarios of this version ran in headless Chrome. ${report.failed.length} of ${total} failed:\n${failures}${errors}`
+    : `The TWD scenarios of this version ran in headless Chrome and all ${total} passed.${errors}`;
+  const unstyled = report.unstyled?.length
+    ? `\n\nThese classes produce no CSS, so those elements render unstyled: ${report.unstyled.join(', ')}. Declare each token in ` +
+      '@theme with the design guide\'s values (`--color-<name>`, `--text-<name>` with `--text-<name>--line-height` and ' +
+      '`--text-<name>--font-weight`, `--radius-<name>`…), or use a class that exists. Change no scenario for this.'
+    : '';
+  return `${scenarios}${unstyled}
 
-Fix them with edit_prototype before anyone sees this version. If the scenario asserts the wrong thing (see the TWD rules), fix the scenario; if the page doesn't do what was agreed, fix the page. Don't drop a scenario to make it pass. Reply with one short line.
+Fix ${report.failed.length ? 'them' : 'it'} with edit_prototype before anyone sees this version. If a scenario asserts the wrong thing (see the TWD rules), fix the scenario; if the page doesn't do what was agreed, fix the page. Don't drop a scenario to make it pass. Reply with one short line.
 
 The prototype as it ran:
 
@@ -78,11 +87,12 @@ export async function runDesignAgent(history: ChatMessage[], state: PrototypeSta
   const first = await generate(agent, messages, options);
   const usage = [first.usage];
 
-  // A new version runs its scenarios; failures go back to the model, up to FIX_ROUNDS times.
+  // A new version runs its scenarios; failures, and classes that produce no CSS, go back to the model, up to
+  // FIX_ROUNDS times.
   let scenarios: ScenarioReport | undefined;
   const checks: ScenarioReport[] = [];
   // A fix can make things worse (a page that no longer loads): the version posted is the one that passed the
-  // largest share of its scenarios, the latest of equals.
+  // largest share of its scenarios, then the one with fewer unstyled classes, the latest of equals.
   let best: { html: string; report: ScenarioReport } | undefined;
   let checkedHtml: string | null = null;
   if (state.changed && state.html && checkScenarios) {
@@ -93,9 +103,10 @@ export async function runDesignAgent(history: ChatMessage[], state: PrototypeSta
       scenarios = report;
       checks.push(report);
       state.calls.push(`check:${report.passed}/${report.passed + report.failed.length}`);
+      if (report.unstyled?.length) state.calls.push(`unstyled:${report.unstyled.length}`);
       checkedHtml = state.html;
-      if (!best || share(report) >= share(best.report)) best = { html: state.html, report };
-      if (!report.failed.length || round === FIX_ROUNDS) break;
+      if (!best || better(report, best.report)) best = { html: state.html, report };
+      if ((!report.failed.length && !report.unstyled?.length) || round === FIX_ROUNDS) break;
       conversation = [...conversation, { role: 'user', content: fixRequest(state.html, report) }];
       // A fix that times out ends the rounds: the best version checked so far is posted.
       const fix = await generate(agent, conversation, options).catch((err) => {
@@ -107,7 +118,7 @@ export async function runDesignAgent(history: ChatMessage[], state: PrototypeSta
       conversation = [...conversation, { role: 'assistant', content: fix.text || 'Done.' }];
     }
     // Also when a fix timed out after editing: what is posted is always a version that was checked.
-    if (best && scenarios && (share(best.report) > share(scenarios) || state.html !== checkedHtml)) {
+    if (best && scenarios && (best.report !== scenarios || state.html !== checkedHtml)) {
       if (state.html !== best.html) state.calls.push(`kept:${best.report.passed}/${best.report.passed + best.report.failed.length}`);
       state.html = best.html;
       scenarios = best.report;
@@ -117,6 +128,9 @@ export async function runDesignAgent(history: ChatMessage[], state: PrototypeSta
 }
 
 const share = (r: ScenarioReport) => r.passed / Math.max(1, r.passed + r.failed.length);
+/** Scenarios first; between equals, fewer unstyled classes; between those, the latest. */
+const better = (r: ScenarioReport, than: ScenarioReport) =>
+  share(r) > share(than) || (share(r) === share(than) && (r.unstyled?.length ?? 0) <= (than.unstyled?.length ?? 0));
 
 type Usage = { inputTokens?: number; outputTokens?: number; totalTokens?: number };
 function sumUsage(all: Usage[]): Usage {

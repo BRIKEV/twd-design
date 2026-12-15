@@ -78,8 +78,11 @@ product really is today; prototypes in `design/prototypes/` only show what was o
 
 ## Start from the reference template
 
-The reference template at the end is a working prototype (its scenarios pass in Slack's preview). Build
-every new prototype by adapting it, not from scratch:
+The reference template at the end is a working prototype (its scenarios pass in Slack's preview). It is
+scaffolding for the wiring (Vue, the router, TWD), not a design: how the prototype LOOKS comes from the
+product's design guide and code, which always win over the template. Its top bar, colors and type are
+placeholders: when the guide describes a shell (a sidebar, a bottom nav), its type scale or its
+components, build those. Build every new prototype by adapting the template, not from scratch:
 
 - **Keep verbatim**: the form-submission shim, the Vue structure (`initialState()`, `state`, `route`,
   `createApp({ setup })` mounted on `#prototype`, never `#root`), the hash router (`ROUTES`, `SCREENS`,
@@ -88,8 +91,9 @@ every new prototype by adapting it, not from scratch:
   `initTWD` options, `beforeEach(() => resetApp())`), and the "Prototype screens" bar's look and its
   "Prototype · tests by TWD" mark. The bar is scaffolding: it keeps TWD's colors even when the product's
   design guide uses others.
-- **Replace**: the domain (screens, state, fake data, actions), the copy, the `@theme` tokens, the
-  `DEV:` comments and the scenarios.
+- **Replace**: the app shell and the look (following the design guide; the shell keeps
+  `<nav aria-label="Main">`), the domain (screens, state, fake data, actions), the copy, the `@theme`
+  tokens, the `DEV:` comments and the scenarios.
 - Stack: **Vue 3** (global build, templates written in the HTML) for behavior and **Tailwind** (browser
   build) for styling, both from jsDelivr, exactly the versions in the template. No other libraries, no
   `.vue` files, no components: one template inside `#prototype`.
@@ -127,7 +131,7 @@ every new prototype by adapting it, not from scratch:
 - Messages that appear after an action: `<p v-if="saved" role="status">Project added</p>`,
   `<p v-if="error" role="alert">{{ error }}</p>`.
 - Repeated controls get a unique accessible name: `:aria-label="`Delete ${item.name}`"`.
-- Regions a scenario needs to look inside get a role and a name: the header's `<nav aria-label="Main">`, a
+- Regions a scenario needs to look inside get a role and a name: the shell's `<nav aria-label="Main">`, a
   `<section aria-labelledby="...">` for a list or a panel, the dialog's `aria-labelledby`.
 - A control that shows a count (a cart or wishlist badge) keeps a fixed accessible name: put the count in an
   `aria-hidden="true"` badge, `<a href="#/wishlist">Wishlist <span aria-hidden="true">{{ count }}</span></a>`,
@@ -145,8 +149,10 @@ every new prototype by adapting it, not from scratch:
 ## Tailwind rules
 
 - Style with Tailwind utility classes. Put the design guide's tokens in the `@theme` block (colors,
-  radius, fonts, shadows) and use them as classes (`bg-primary`, `rounded-card`). With no design guide,
-  keep a neutral palette.
+  radius, fonts, shadows, and its type scale: `--text-h3: 34px; --text-h3--line-height: 40px;
+  --text-h3--font-weight: 500`) and use them as classes (`bg-primary`, `rounded-card`, `text-h3`). A class
+  whose token isn't declared produces no CSS: the check lists those and you declare them. With no design
+  guide, keep a neutral palette.
 - When the product repo uses Tailwind, use the same classes and tokens it uses, so the markup can be
   ported almost as is.
 - Mobile-friendly by default (fluid widths, `max-w-*`, responsive prefixes where it matters).
@@ -192,7 +198,8 @@ must be impossible to confuse:
 ## TWD scenarios (required)
 
 Keep the template's TWD block (scripts at the end of `<body>`, pace `'600'`, options
-`{ open: false, serviceWorker: false, search: true, pace: true }`). The scenarios live in
+`{ open: false, position: 'right', serviceWorker: false, search: true, pace: true }`: TWD's sidebar on the
+right, clear of the product's own). The scenarios live in
 `<script id="scenarios">`: helpers plus `function scenarios() { describe(...) }` with
 `beforeEach(() => resetApp())`, in the template's style. A small helper like `logIn(user)` is fine for
 repeated steps.
@@ -215,8 +222,8 @@ repeated steps.
   anything outside `#app`): `findByRole(role, { name })` first, then `findByLabelText`, then `findByText`.
   NEVER `querySelector`, class names, ids or `document` in a scenario, and never `findByTestId`,
   `queryByAttribute` or `logRoles`: development's tests query by role and name, so scenarios must too.
-- `screenDom` sees only `<main id="app">`. The header and its navigation (Cart, Wishlist, Log out) are
-  outside it: find the navigation with `screenDomGlobal` and query inside it with `within`:
+- `screenDom` sees only `<main id="app">`. The app shell (header or sidebar) and its navigation (Cart,
+  Wishlist, Log out) are outside it: find the navigation with `screenDomGlobal` and query inside it with `within`:
   `within(await screenDomGlobal.findByRole('navigation', { name: 'Main' })).findByRole('link', { name: 'Wishlist' })`.
   A dialog the same way: `within(await screenDomGlobal.findByRole('dialog', { name: 'Delete project?' }))`.
 - Always `await ...findBy*` / `findAllBy*`: they wait up to 3 s for the element. Use `queryBy*` only to

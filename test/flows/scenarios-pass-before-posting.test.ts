@@ -117,6 +117,25 @@ describe('Scenarios pass before a version is posted', () => {
     assert.equal(model.pending(), 0);
   });
 
+  test('Classes the design never declared are fixed too, even when every scenario passes', async () => {
+    const calls = model.calls();
+    model.willDo(
+      decide.write('settings.html', BROKEN.replace(`'be.checked'`, FIXED_ASSERT).replace('<main', '<h1 class="text-h3">Settings</h1><main')),
+      decide.reply('Here is a first version.'),
+      decide.edit({ old: '<h1', new: '<style type="text/tailwindcss">@theme { --text-h3: 34px; }</style><h1' }), decide.reply('Declared the type scale.'),
+    );
+    reports.push({ ...pass(4), unstyled: ['text-h3'] }, pass(4));
+
+    const root = await slack.ask('U_ANA', 'notification settings');
+
+    const fixPrompt = model.saw(calls + 2);
+    assert.ok(fixPrompt.includes('all 4 passed') && fixPrompt.includes('text-h3') && fixPrompt.includes('@theme'),
+      'the model is told which classes have no style and where they go');
+    const [posted] = slack.versions(root);
+    assert.ok(posted.html.includes('--text-h3'), 'the version posted declares them');
+    assert.match(comment(root), /4 TWD scenarios pass/);
+  });
+
   test('Without a headless browser, versions are posted as before', async () => {
     model.willDo(decide.write('settings.html', BROKEN), decide.reply('Here is a first version.'));
     reports.push({ unavailable: 'no headless browser' });

@@ -29,6 +29,7 @@ export const turnOutput = z.object({
     passed: z.number(),
     failed: z.array(z.object({ name: z.string(), error: z.string() })),
     pageErrors: z.array(z.string()),
+    unstyled: z.array(z.string()).optional(),
   })).describe('Every scenario check of the turn, in order, with the failures the model was sent to fix'),
   usage: z.object({ inputTokens: z.number().optional(), outputTokens: z.number().optional(), totalTokens: z.number().optional() }),
   ms: z.number(),
@@ -62,7 +63,7 @@ const turn = createStep({
       changed: state.changed,
       calls: state.calls,
       scenarios: scenarios ? { passed: scenarios.passed, failed: scenarios.failed.length } : null,
-      checks: checks.map(({ passed, failed, pageErrors }) => ({ passed, failed, pageErrors })),
+      checks: checks.map(({ passed, failed, pageErrors, unstyled }) => ({ passed, failed, pageErrors, unstyled })),
       usage: usage ?? {},
       ms: Date.now() - started,
     };

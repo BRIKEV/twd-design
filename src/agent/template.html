@@ -23,7 +23,8 @@
 
 <!-- Vue mounts on #prototype, not #root: TWD's screenDom takes #root first, and the screen is <main id="app"> -->
 <div id="prototype" v-cloak>
-  <!-- Header (outside #app): scenarios find its <nav> with screenDomGlobal and query inside it with within() -->
+  <!-- App shell (outside #app): a placeholder top bar. Build the shell the design guide describes instead (sidebar,
+       top bar, bottom nav), keeping <nav aria-label="Main">: scenarios find it with screenDomGlobal + within() -->
   <header class="sticky top-0 z-10 border-b border-gray-200 bg-white/80 backdrop-blur">
     <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
       <span class="text-xl font-semibold">Projects</span>
@@ -379,7 +380,7 @@
 <script>
   initTWD(
     { scenarios: async () => scenarios() },
-    { open: false, serviceWorker: false, search: true, pace: true },
+    { open: false, position: 'right', serviceWorker: false, search: true, pace: true },
   );
 </script>
 </body>
