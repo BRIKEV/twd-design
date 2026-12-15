@@ -23,7 +23,7 @@ controls.
 | **Who it's for** | One person building an app | The product trio: product, design and development, together |
 | **Where the work happens** | A separate web app | The Slack thread where the team already talks |
 | **What you get** | An app or code to ship | An agreement: a prototype in your design system, acceptance tests that already pass, and a pull request |
-| **Design system** | Generic, or a template you pick | Yours, from `design/DESIGN.md` in your repo |
+| **Design system** | Generic, or a template you pick | Yours, from `design/DESIGN.md` and `design/base.html` in your repo |
 | **Price** | Per seat or per credit | Free and open source (MIT). You pay only for the model |
 
 ## Your product never leaves your company's control

@@ -12,8 +12,8 @@ const STEPS = [
     text: 'Mention your bot in any channel and say what you need. No templates, no prompts to learn. Not sure where to start? Say hi and it shows you examples.',
   },
   {
-    title: 'A prototype, in about a minute',
-    text: 'It answers in the thread with a clickable prototype that follows your design guide: your colors, your components, your tone. Each version comes with the checks that say when the feature is done, and they already pass.',
+    title: 'A short brief, then a prototype',
+    text: 'First it says what it understood: what people can do, how it will look, what it assumed. Fix anything in a reply, press Make the prototype, and in a few minutes there is a clickable prototype in your product\'s look, with the checks that say when the feature is done. They already pass.',
   },
   {
     title: 'Click through it without leaving Slack',
@@ -21,7 +21,7 @@ const STEPS = [
   },
   {
     title: 'Change it by replying',
-    text: '"And on mobile?" "Fewer columns." Each reply is a new version that keeps everything already agreed. Changed your mind? One click takes you back to any earlier version.',
+    text: '"And on mobile?" "Fewer columns." Each reply is a new version that keeps everything already agreed. Changed your mind? One click takes you back to an earlier version, or starts over from everything agreed.',
   },
   {
     title: 'Approve it. Developers take it from there.',
@@ -223,10 +223,11 @@ async function copyInstall() {
         <div>
           <h2>It looks like your product, not like a template</h2>
           <p>
-            Keep a short design guide in your repo: colors, type, components, tone of voice. Paste the repo
-            link in the thread and every version follows it. Your design team owns the guide; the bot just reads it.
+            Your design team keeps two files in the repo: a short design guide (colors, type, components, tone of
+            voice) and a base with your app's own shell, sign-in and components. Paste the repo link in the thread
+            and every version starts from them. Your designers set the bar once; the bot just reads it.
           </p>
-          <p><a :href="doc('guides/design-md.md')">How to write the design guide</a></p>
+          <p><a :href="doc('guides/design-files.md')">What your design team maintains</a></p>
         </div>
         <pre class="md" aria-label="Part of a design guide"><code><span class="h"># Acme design guide</span>
 

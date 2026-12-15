@@ -7,8 +7,9 @@ description: From a Slack thread to a clickable prototype with acceptance criter
 
 **Test While Designing.** The tests exist before the code.
 
-Ask in a Slack thread how a screen would look. TWD Design answers with a clickable HTML prototype
-that uses your design guide, carries its acceptance criteria as [TWD](https://twd.dev) scenarios you can
+Ask in a Slack thread how a screen would look. TWD Design answers with a short brief of what it understood
+and, when you press **Make the prototype**, a clickable HTML prototype that starts from your product's
+design files, carries its acceptance criteria as [TWD](https://twd.dev) scenarios you can
 run in the page, and notes for whoever implements it. Iterate in the thread until the team agrees, then
 it opens a pull request in your repo.
 

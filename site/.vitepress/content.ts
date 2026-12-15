@@ -23,7 +23,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Will the prototypes look like our product?',
-    a: 'Yes, once your repo has a design guide: a design/DESIGN.md file with your colors, type, components and tone. Paste the repo link in the thread and every version follows it. Without a guide it uses a clean, neutral style.',
+    a: 'Yes, once your repo has them: a design guide (design/DESIGN.md, with your colors, type, components and tone) and a product base (design/base.html, your app\'s shell, sign-in and components in one file). Your design team creates them with a prompt and their coding agent, and keeps them up to date. Paste the repo link in the thread and every version starts from them. Without them it uses a clean, neutral style.',
   },
   {
     q: 'Can we go back to an earlier version?',
@@ -47,7 +47,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Can you help us roll it out in our company?',
-    a: 'Yes. We run pilots with one team, deploy it with your security team, write your design guide with your designers and train product, design and development to use it. Write to hello@twd.dev.',
+    a: 'Yes. We run pilots with one team, deploy it with your security team, write your design guide and product base with your designers and train product, design and development to use it. Write to hello@twd.dev.',
   },
   {
     q: 'What do developers need to set it up?',

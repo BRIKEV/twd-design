@@ -24,8 +24,9 @@ to agree on the screen, and how much was lost in the handoff.
 - **Rollout and security review.** TWD Design deployed on your servers, with your Slack app, GitHub App
   and the AI provider your company already approves. We go through
   [what is read, sent and stored](/docs/reference/security) with your security team.
-- **Your design guide.** We write `design/DESIGN.md` with your designers: colors, type, components and
-  tone, so every prototype looks like your product from the first version.
+- **Your design guide and product base.** We write `design/DESIGN.md` and `design/base.html` with your
+  designers: colors, type, components, tone, and your app's own shell and sign-in, so every prototype looks
+  like your product from the first version.
 - **Training for the product trio.** How product, design and development ask for a screen, change it and
   agree on it in a thread, and what developers do with the pull request.
 - **From the prototype to CI.** The acceptance tests that come with each prototype, running against the
