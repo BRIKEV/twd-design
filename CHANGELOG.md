@@ -4,6 +4,30 @@ All notable changes to this project are documented here. The project follows [Se
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-15
+
+Image: `ghcr.io/brikev/twd-design:0.6.0`. Render services built from the Blueprint move to `:0.6` on their next sync.
+
+Prototypes look like the product. With a design guide and the product's code, a prototype now rebuilds the app's
+own shell (its sidebar or bottom nav), declares the guide's type scale and colors, and shows the product's icons.
+
+### Changed
+- The product's design guide and code decide how a prototype looks; the reference template is only the wiring
+  (Vue, the router, TWD). Its top bar is a placeholder: a product with a sidebar gets its sidebar, keeping
+  `<nav aria-label="Main">` so scenarios still find the navigation.
+- The scenario check also lists classes that produce no CSS, such as a design token never declared in `@theme`
+  (`text-h3`, `border-stroke-muted`): they go to a fix round even when every scenario passes. Between versions
+  that pass the same scenarios, the one with fewer unstyled classes is posted.
+- Icons: prototypes load Lucide from jsDelivr and draw icons by name with `v-icon` (`<span v-icon="'settings'">`),
+  the same names as `lucide-react`. Icons are decorative, so controls keep the names scenarios query.
+- TWD's sidebar opens on the right, clear of the product's own sidebar.
+- The "Prototype screens" bar at the bottom is gone: people move through a prototype as in the product, and run
+  its scenarios from TWD's sidebar.
+- When a role query fails, the fix round gets the roles of the whole app shell (header, sidebar, navigation),
+  not only the header.
+- Dependencies: Puppeteer 26, Mastra 1.43 (`@mastra/core` 1.89, `@mastra/libsql` 1.34, `@mastra/observability`
+  1.24.4) and `docker/build-push-action` 7 (Dependabot).
+
 ## [0.5.0] - 2026-12-13
 
 Image: `ghcr.io/brikev/twd-design:0.5.0`. Render services built from the Blueprint move to `:0.5` on their next sync.
@@ -147,7 +171,8 @@ First release. Image: `ghcr.io/brikev/twd-design:0.1.0` (linux/amd64, linux/arm6
 - `/healthz`, configuration validation at startup, JSON logs, graceful shutdown on `SIGTERM`.
 - Deterministic test suite (`npm test`, `node:test`, no network): business stories end to end with a fake Slack channel, a fake GitHub repo and a scripted model, plus unit tests for edits, repo links, the form shim and GitHub App auth. Runs in CI.
 
-[Unreleased]: https://github.com/BRIKEV/twd-design/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/BRIKEV/twd-design/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/BRIKEV/twd-design/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/BRIKEV/twd-design/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/BRIKEV/twd-design/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/BRIKEV/twd-design/compare/v0.2.0...v0.3.0
