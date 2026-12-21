@@ -27,7 +27,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "mastra": "^1.43.0",
+    "mastra": "^1.44.1",
     "typescript": "^7.0.2",
     "vitepress": "1.6.4"
   },
