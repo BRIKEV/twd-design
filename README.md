@@ -17,7 +17,7 @@ Self-hosted and open source: your Slack app, your GitHub App, your model key. No
 **Docs: [design.twd.dev/docs](https://design.twd.dev/docs/)** (the same pages live in [`site/docs`](site/docs/index.md)).
 
 ```
-design  (TWD Design)  →  build  (twd-js + twd-ai)  →  CI  (twd-cli)  →  review  (twd-relay, recordings)
+design  (TWD Design)  →  build  (twd-js + twd-ai)  →  CI  (twd-cli)  →  review  (recordings)
 ```
 
 - **Guided in Slack.** Say hi and it explains itself with examples. Each version comes with buttons to

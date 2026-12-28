@@ -26,7 +26,7 @@ feature starts from those scenarios and builds until they pass in the real app.
 | Design | **TWD Design** |
 | Build | [twd-js](https://twd.dev/getting-started) and the [TWD agent](https://twd.dev/agents) |
 | CI | [twd-cli](https://twd.dev/ci-execution) |
-| Review | [twd-relay](https://twd.dev/twd-relay) and [recordings](https://twd.dev/recording) |
+| Review | [Recordings](https://twd.dev/recording) |
 
 ## Requirements
 

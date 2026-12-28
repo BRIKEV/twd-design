@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The project follows [Se
 
 ## [Unreleased]
 
+### Changed
+- Prototypes load `twd-js` 1.19.0.
+
 ## [0.7.0] - 2026-12-15
 
 Image: `ghcr.io/brikev/twd-design:0.7.0`. Render services built from the Blueprint move to `:0.7` on their next sync.
